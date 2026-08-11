@@ -1,0 +1,10 @@
+{
+  "name": "aide-memoire-r-vba-python",
+  "version": "2.0.0",
+  "description": "Aide-mémoire R, VBA Excel et Python — snippets avec recherche, filtres et snippet du jour",
+  "private": true,
+  "scripts": {
+    "dev": "npx netlify dev",
+    "deploy": "npx netlify deploy --prod"
+  }
+}

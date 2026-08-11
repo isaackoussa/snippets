@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D1117">
+<title>Aide-Mémoire R · VBA · Python</title>
+<meta name="description" content="Boîte à outils de snippets R, VBA Excel et Python : recherche, filtres, snippet du jour, bouton copier.">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Aide-Mémoire R · VBA · Python">
+<meta property="og:description" content="Snippets, exemples et bonnes pratiques — prêts à copier.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href='data:application/manifest+json,{"name":"Aide-Mémoire R VBA Python","short_name":"Aide-Mémoire","start_url":".","display":"standalone","background_color":"%230D1117","theme_color":"%230D1117","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}'>
+<style>
+  :root{
+    --bg:#0D1117; --panel:#161B22; --border:#30363D;
+    --txt:#E6EDF3; --muted:#8B949E;
+    --r:#276DC3; --vba:#217346; --py:#FFD43B;
+    --accent:#58A6FF; --ok:#3FB950;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:60px}
+  code,pre{font-family:"Cascadia Code","Fira Code",Consolas,monospace}
+  header{max-width:900px;margin:0 auto;padding:28px 18px 10px}
+  h1{font-size:1.5rem;display:flex;align-items:center;gap:10px}
+  h1 .dollar{color:var(--ok);font-family:monospace}
+  .sub{color:var(--muted);font-size:.8rem;margin-top:4px;letter-spacing:.06em;text-transform:uppercase}
+  main{max-width:900px;margin:0 auto;padding:0 18px}
+
+  /* ---- porte email ---- */
+  #gate{max-width:420px;margin:80px auto;padding:34px 28px;background:var(--panel);border:1px solid var(--border);border-radius:12px;text-align:center}
+  #gate h2{font-size:1.1rem;margin-bottom:8px}
+  #gate p{color:var(--muted);font-size:.85rem;margin-bottom:18px}
+  #gate input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--txt);font-size:.95rem;margin-bottom:12px}
+  #gate button{width:100%;padding:12px;border:none;border-radius:8px;background:var(--accent);color:#0D1117;font-weight:700;font-size:.95rem;cursor:pointer}
+
+  /* ---- snippet du jour ---- */
+  .jour{background:linear-gradient(135deg,#161B22,#1C2431);border:1px solid var(--border);border-radius:12px;padding:18px;margin:18px 0}
+  .jour .tag{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .jour .tag button{background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 10px;font-size:.72rem;cursor:pointer}
+
+  /* ---- filtres ---- */
+  .filtres{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
+  .filtres button{padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:.82rem;cursor:pointer}
+  .filtres button.active{color:var(--txt);border-color:var(--accent);background:#1C2A3F}
+  .filtres .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  #recherche{width:100%;padding:11px 14px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--txt);font-size:.9rem;margin-bottom:6px}
+  .count{color:var(--muted);font-size:.75rem;margin-bottom:14px}
+
+  /* ---- cartes snippet ---- */
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden}
+  .card-head{padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .badge{font-size:.66rem;font-weight:700;padding:3px 8px;border-radius:5px;letter-spacing:.05em}
+  .badge.r{background:rgba(39,109,195,.18);color:#79B8FF;border:1px solid rgba(39,109,195,.5)}
+  .badge.vba{background:rgba(33,115,70,.18);color:#56D364;border:1px solid rgba(33,115,70,.5)}
+  .badge.py{background:rgba(255,212,59,.12);color:#FFD43B;border:1px solid rgba(255,212,59,.4)}
+  .card-head .titre{flex:1;font-size:.92rem;font-weight:600}
+  .card-head .chev{color:var(--muted);transition:transform .2s}
+  .card.open .chev{transform:rotate(90deg)}
+  .card-body{display:none;border-top:1px solid var(--border)}
+  .card.open .card-body{display:block}
+  .desc{padding:10px 16px 0;color:var(--muted);font-size:.82rem;line-height:1.5}
+  .src{padding:4px 16px 0;color:#6E7681;font-size:.72rem;font-style:italic}
+  pre{margin:10px 12px 12px;padding:14px;background:#0D1117;border:1px solid var(--border);border-radius:8px;overflow-x:auto;font-size:.8rem;line-height:1.55;position:relative}
+  .copier{position:absolute;top:8px;right:8px;background:var(--panel);border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 10px;font-size:.7rem;cursor:pointer}
+  .copier.done{color:var(--ok);border-color:var(--ok)}
+  .hidden{display:none}
+  footer{max-width:900px;margin:30px auto 0;padding:0 18px;color:#6E7681;font-size:.72rem;text-align:center;line-height:1.6}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--accent);color:#0D1117;font-weight:600;padding:9px 16px;border-radius:8px;font-size:.82rem;transition:transform .25s;z-index:9}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media(max-width:480px){pre{font-size:.72rem}}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h2>💻 Accès à l'aide-mémoire</h2>
+  <p>Entre ton email pour continuer.</p>
+  <input type="email" id="email" placeholder="ton@email.com">
+  <button onclick="entrer()">Continuer</button>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <h1><span class="dollar">$</span> Aide-Mémoire R · VBA · Python</h1>
+  <div class="sub">Snippets · Exemples · Bonnes pratiques</div>
+</header>
+
+<main>
+  <div class="jour">
+    <div class="tag"><span>⚡ Snippet du jour</span><button onclick="autreJour()">↻ Autre snippet</button></div>
+    <div id="jourContenu"></div>
+  </div>
+
+  <input type="search" id="recherche" placeholder="Rechercher : matrice, boucle, régression, MsgBox…" oninput="render()">
+  <div class="filtres" id="filtres">
+    <button data-cat="tous" class="active">Toutes catégories</button>
+    <button data-cat="r"><span class="dot" style="background:#276DC3"></span>R</button>
+    <button data-cat="vba"><span class="dot" style="background:#217346"></span>VBA Excel</button>
+    <button data-cat="py"><span class="dot" style="background:#FFD43B"></span>Python — Data Mining</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="liste"></div>
+</main>
+
+<footer>Aide-mémoire personnel — R · VBA Excel · Python</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   SNIPPETS — extraits des 3 supports de cours
+   ============================================================ */
+const SNIPPETS = [
+
+/* ---------------------- R ---------------------- */
+{cat:"r", titre:"Affectation et premières commandes", src:"Cours R — Chap. 2, Les commandes R",
+desc:"Toute commande R est une expression ou une affectation. Le symbole d'affectation est <- (éviter =). Placer l'affectation entre parenthèses affiche le résultat.",
+code:`> 2 + 3
+[1] 5
+> pi
+[1] 3.141593
+> cos(pi/4)
+[1] 0.7071068
+
+a <- 5          # affectation (rien ne s'affiche)
+(a <- 2 + 3)    # affecter ET afficher
+[1] 5
+a <- 5; a + 2   # deux commandes sur une ligne
+[1] 7`},
+
+{cat:"r", titre:"Créer des vecteurs : c, seq, rep", src:"Cours R — Chap. 1 & 2, Les vecteurs",
+desc:"En R, tout est un vecteur — un scalaire est un vecteur de longueur 1. Les étiquettes facilitent une extraction sûre.",
+code:`x <- c(1, 2, 5)                 # concaténation
+seq(from = -5, to = 10, by = 3) # suite générale
+seq_len(10)                     # 1, 2, ..., 10 (rapide)
+rep(1, 5)                       # répéter 1 cinq fois
+rep(1:5, each = 5)              # répéter chaque élément
+
+# Étiquettes
+(v <- c(a = 1, b = 2, c = 5))
+v["c"]        # extraction par étiquette (plus sûre)
+v[3]          # extraction par position
+v[-2]         # tout sauf le 2e élément`},
+
+{cat:"r", titre:"Arithmétique vectorielle et recyclage", src:"Cours R — Chap. 3, Opérateurs",
+desc:"Les opérations se font élément par élément. Les vecteurs courts sont recyclés pour correspondre au plus long — un avertissement s'affiche si la longueur n'est pas un multiple.",
+code:`1:10 + 2            # 2 est recyclé 10 fois
+c(1, 2, 3) + c(4, 5, 6)
+[1] 5 7 9
+1:3 * 4:6
+[1] 4 10 18
+1:10 + c(2, 4, 6)   # avertissement : recyclage fractionnaire
+
+# Priorités : ^ puis * / puis + -  (^ évalué de droite à gauche)
+2^2^3    # = 2^8 = 256, pas 4^3`},
+
+{cat:"r", titre:"Indiçage : les 5 méthodes", src:"Cours R — Chap. 2, Indiçage",
+desc:"Extraction par entiers positifs, entiers négatifs, booléens, étiquettes — et gestion des NA.",
+code:`x[1:10]              # entiers positifs
+x[-(1:3)]            # tout sauf les positions 1 à 3
+x[x < 10]            # vecteur booléen
+x[c("a", "k", "t")]  # par étiquettes
+
+# Données manquantes
+is.na(x)             # positions des NA
+x[!is.na(x)]         # supprimer les NA
+x[is.na(x)] <- 0     # remplacer les NA par 0
+mean(x, na.rm = TRUE)  # moyenne sans les NA`},
+
+{cat:"r", titre:"Matrices : création, fusion, inverse", src:"Cours R — Chap. 2 & 3, Matrices",
+desc:"Une matrice est un vecteur avec un attribut dim de longueur 2, remplie PAR COLONNE par défaut. rbind/cbind fusionnent, solve inverse.",
+code:`m <- matrix(1:6, nrow = 2, ncol = 3)
+matrix(1:6, nrow = 2, byrow = TRUE)  # remplir par ligne
+
+m[1, 2]     # élément (ligne 1, colonne 2)
+m[2, ]      # toute la ligne 2
+m[, 3]      # toute la colonne 3
+
+rbind(m, n)    # fusion verticale (mêmes nb colonnes)
+cbind(m, n)    # fusion horizontale (mêmes nb lignes)
+
+t(m)               # transposée
+solve(m)           # inverse d'une matrice carrée
+m %*% solve(m)     # produit matriciel -> identité
+det(m)             # déterminant
+diag(m)            # diagonale
+solve(A, b)        # résout le système Ax = b`},
+
+{cat:"r", titre:"Listes et extraction [[ ]] vs $", src:"Cours R — Chap. 2, Les listes",
+desc:"La liste est le mode de stockage le plus polyvalent : elle peut tout contenir. [ ] retourne une sous-liste, [[ ]] retourne l'élément, $ est la meilleure façon.",
+code:`x <- list(size = c(1, 5, 2), user = "Joe", new = TRUE)
+
+x[1]        # sous-LISTE contenant le 1er élément
+x[[1]]      # le 1er élément lui-même
+x$user      # par étiquette — le plus simple et sûr
+x[["size"]] # équivalent
+
+x$level <- 1        # ajouter un élément
+x[[3]] <- NULL      # supprimer un élément
+unlist(x)           # convertir en vecteur simple`},
+
+{cat:"r", titre:"Data frames : le tableau de données", src:"Cours R — Chap. 2, Data frames",
+desc:"Liste dont tous les éléments ont la même longueur, affichée en tableau. Colonnes de modes différents possibles — contrairement à la matrice.",
+code:`DF <- data.frame(Noms = c("Pierre", "Jean", "Jacques"),
+                 Age = c(42, 34, 19),
+                 Fumeur = c(TRUE, TRUE, FALSE))
+
+DF[1, ]       # première ligne
+DF[, 1]       # première colonne
+DF$Noms       # idem, plus simple
+names(DF)     # titres des colonnes
+dim(DF)       # dimensions
+
+attach(DF)    # rendre les colonnes visibles
+Noms          # accès direct
+detach(DF)    # masquer à nouveau`},
+
+{cat:"r", titre:"Statistiques descriptives d'un échantillon", src:"Cours R — Chap. 3, Sommaires",
+desc:"Les indispensables pour décrire un vecteur de données.",
+code:`sum(x); prod(x)      # somme et produit
+mean(x)              # moyenne (trim = moyenne tronquée)
+var(x); sd(x)        # variance et écart type (sans biais)
+min(x); max(x)       # extrêmes
+range(x)             # c(min, max)
+median(x)            # médiane
+quantile(x)          # quantiles empiriques
+summary(x)           # tout d'un coup
+diff(x)              # différences successives
+cumsum(x); cumprod(x)  # cumuls
+pmin(x, 12); pmax(x, y)  # min/max élément par élément`},
+
+{cat:"r", titre:"Structures de contrôle : if, for, while", src:"Cours R — Chap. 3, Structures de contrôle",
+desc:"À utiliser avec parcimonie : en R on préfère vectoriser ou utiliser apply. break sort de la boucle, next passe à l'itération suivante.",
+code:`if (condition) branche.vrai else branche.faux
+
+# version vectorielle
+ifelse(x > 0, "positif", "négatif")
+
+for (i in 1:10) {
+  print(i^2)
+}
+
+while (condition) {
+  # tant que condition est vraie
+}
+
+repeat {
+  # toujours exécutée au moins une fois
+  if (test) break
+}`},
+
+{cat:"r", titre:"Définir ses propres fonctions", src:"Cours R — Chap. 5, Fonctions utilisateur",
+desc:"Une fonction retourne le résultat de sa dernière expression — éviter de terminer par une affectation. return() seulement pour sortir avant la fin.",
+code:`fun <- function(arguments) expression
+
+Surface <- function(longueur, hauteur) {
+  longueur * hauteur      # valeur retournée
+}
+
+# Fonction anonyme (sans nom), typique avec outer :
+x <- 1:3; y <- 4:6
+outer(x, y, function(x, y) x * y^2)
+
+# Retourner plusieurs résultats : liste nommée
+stats_ech <- function(x) {
+  list(moyenne = mean(x), ecart = sd(x))
+}`},
+
+{cat:"r", titre:"La famille apply / lapply / sapply / mapply", src:"Cours R — Chap. 6, Concepts avancés",
+desc:"Remplacent les boucles, plus efficaces. apply sur matrices/tableaux (MARGIN : 1 = lignes, 2 = colonnes), lapply retourne une liste, sapply simplifie en vecteur, mapply est multi-arguments.",
+code:`x <- matrix(sample(1:100, 20, rep = TRUE), 5, 4)
+apply(x, 1, var)              # variance par ligne
+apply(x, 2, min)              # minimum par colonne
+apply(x, 1, mean, trim = 0.2) # arguments passés via ...
+
+lapply(x, mean)    # -> liste
+sapply(x, mean)    # -> vecteur (simplifié)
+sapply(x, sort)    # -> matrice si longueurs égales
+
+mapply(rep, 1:4, 4:1)   # FUN(v[1],w[1]), FUN(v[2],w[2])...
+replicate(10000, fun(...))  # répéter une simulation`},
+
+{cat:"r", titre:"Valeur actuelle d'une série de paiements", src:"Cours R — Chap. 4, Exemples actuariels",
+desc:"L'expression R se lit exactement comme la formule mathématique. cumprod gère les taux variables sans aucune boucle.",
+code:`# Paiement constant 1000, taux 6 % — 5 ans
+1000 * sum((1 + 0.06)^(-(1:5)))
+[1] 4212.364
+
+# Paiements différents, taux constant
+sum(c(500, 800, 900, 750, 1000) * (1 + 0.06)^(-(1:5)))
+[1] 3280.681
+
+# Paiements ET taux différents chaque année
+sum(c(500, 800, 900, 750, 1000) /
+    cumprod(1 + c(0.05, 0.06, 0.055, 0.065, 0.07)))
+[1] 3308.521`},
+
+{cat:"r", titre:"Lois binomiale et Poisson « à la main »", src:"Cours R — Chap. 4, Fonctions de masse",
+desc:"Calcul des masses de probabilité vérifié avec les fonctions internes dbinom et dpois. Astuce : sortir e^-λ de la somme pour un seul produit.",
+code:`# Binomiale(n = 10, p = 0.8)
+n <- 10; p <- 0.8; x <- 0:n
+choose(n, x) * p^x * (1 - p)^rev(x)
+dbinom(x, n, prob = 0.8)        # vérification
+sum(choose(n, x) * p^x * (1-p)^rev(x))  # = 1
+
+# Poisson(lambda = 5)
+lambda <- 5; x <- 0:10
+exp(-lambda) * (lambda^x / factorial(x))
+dpois(x, lambda)                # vérification
+
+# Somme = 1 (support tronqué à 170)
+x <- 0:170
+exp(-lambda) * sum(lambda^x / factorial(x))
+[1] 1`},
+
+{cat:"r", titre:"Fonction de répartition Gamma avec outer", src:"Cours R — Chap. 4, Loi Gamma",
+desc:"F(x; α, 1) pour plusieurs x en UNE expression : outer calcule x^j pour toutes les combinaisons, sans boucle.",
+code:`# Un seul point : F(4; 5, 1)
+alpha <- 5; x <- 4
+1 - exp(-x) * sum(x^(0:(alpha-1)) / gamma(1:alpha))
+[1] 0.3711631
+pgamma(x, alpha)   # vérification
+
+# Plusieurs points x = 2, ..., 10 d'un coup
+x <- 2:10
+1 - exp(-x) * colSums(t(outer(x, 0:(alpha-1), "^")) /
+                      gamma(1:alpha))
+pgamma(x, alpha)   # vérification`},
+
+{cat:"r", titre:"Somme de deux dés avec outer", src:"Cours R — Chap. 3, Produit extérieur",
+desc:"outer(X, Y, FUN) applique FUN entre chaque élément de X et chaque élément de Y — la fonction clé pour éviter les boucles.",
+code:`x <- 1:8            # résultats possibles du premier dé
+y <- 1:6            # résultats possibles du second dé
+outer(x, y, "+")    # sommes de toutes les combinaisons
+
+     [,1] [,2] [,3] [,4] [,5] [,6]
+[1,]    2    3    4    5    6    7
+[2,]    3    4    5    6    7    8
+...
+# NB : opérateur entre guillemets : "*", "+", "<="
+# %o% est un raccourci de outer(X, Y, "*")`},
+
+{cat:"r", titre:"Optimisation : uniroot, optimize, optim + Astuce Ripley", src:"Cours R — Chap. 7, Optimisation",
+desc:"uniroot trouve la racine de f(x)=0 dans un intervalle ; optim est l'outil tout usage (max de vraisemblance). L'Astuce Ripley : estimer log(θ) plutôt que θ pour rester dans les réels.",
+code:`uniroot(f, interval = c(0, 10))   # racine de f(x) = 0
+optimize(f, c(0, 1))              # min local sur intervalle
+nlm(f, p = init)                  # minimisation non linéaire
+nlminb(init, f, lower = 0)        # avec bornes
+optim(init, f, method = "BFGS")   # outil tout usage
+
+# Astuce Ripley : paramètres strictement positifs
+# -> optimiser theta.tilde = log(theta)
+logvrais <- function(ltheta, x)
+  -sum(dgamma(x, exp(ltheta[1]), exp(ltheta[2]), log = TRUE))
+res <- optim(c(0, 0), logvrais, x = donnees)
+exp(res$par)   # transformation inverse pour retrouver theta`},
+
+{cat:"r", titre:"Modes, longueur et attributs d'un objet", src:"Cours R — Chap. 2, Les objets R",
+desc:"Tout objet a un mode et une longueur. Attention : une chaîne compte pour UN élément — nchar donne le nombre de caractères.",
+code:`mode(c(1, 4.1, pi))        # "numeric"
+mode(c(TRUE, FALSE))       # "logical"
+mode("foobar")             # "character"
+mode(list(5, "foo", TRUE)) # "list"
+
+v1 <- "actuariat"
+length(v1)    # 1  (une seule chaîne !)
+nchar(v1)     # 9  (nombre de caractères)
+
+# Attributs
+attr(x, "methode") <- "au pif"
+attributes(x)
+attr(x, "methode") <- NULL   # effacer l'attribut
+
+# Conversion automatique en mélangeant les modes
+c(5, TRUE, FALSE)   # -> numeric : 5 1 0
+c(5, "z")           # -> character : "5" "z"`},
+
+{cat:"r", titre:"Valeurs spéciales : NULL, NA, NaN, Inf", src:"Cours R — Chap. 2, Valeurs manquantes",
+desc:"NA (donnée manquante) contamine tout calcul et n'est égal à rien, pas même à lui-même — utiliser is.na. NULL est « pas de contenant ».",
+code:`NA == NA        # NA ! (pas TRUE)
+is.na(NA)       # TRUE — le bon test
+
+x <- c(65, NA, 72, 88)
+x + 2               # NA se propage
+mean(x)             # NA
+mean(x, na.rm = TRUE)  # 75 — éliminer les NA d'abord
+
+1/0     # Inf
+-1/0    # -Inf
+0/0     # NaN (Not a Number)
+is.finite(x); is.infinite(x); is.nan(x)
+
+mode(NULL)      # NULL
+length(NULL)    # 0
+is.null(x)      # tester si un objet est NULL`},
+
+{cat:"r", titre:"Recherche dans un vecteur : which, match, %in%", src:"Cours R — Chap. 3, Recherche d'éléments",
+desc:"Localiser des positions plutôt que des valeurs : which pour les conditions, match pour la première occurrence, %in% pour l'appartenance.",
+code:`x <- c(4, -1, 2, -3, 6)
+
+which(x < 0)      # positions des TRUE : 2 4
+which.min(x)      # position du minimum : 4
+which.max(x)      # position du maximum : 5
+match(2, x)       # 1re occurrence de 2 : position 3
+-1:2 %in% x       # appartenance : TRUE FALSE FALSE TRUE`},
+
+{cat:"r", titre:"Trier et manipuler : sort, order, rank, head, unique", src:"Cours R — Chap. 3, Manipulation de vecteurs",
+desc:"sort trie les valeurs, order donne l'ordre d'extraction (indispensable pour trier un data frame), rank donne le rang de chaque élément.",
+code:`sort(c(4, -1, 2, 6))    # -1 2 4 6
+order(c(4, -1, 2, 6))   # 2 3 1 4 (ordre d'extraction)
+rank(c(4, -1, 2, 6))    # 3 1 2 4 (rang de chaque élément)
+rev(1:10)               # renverser
+
+head(1:10, 3)    # 3 premiers éléments
+head(1:10, -3)   # tout sauf les 3 derniers
+tail(1:10, 3)    # 3 derniers
+unique(c(2, 4, 2, 5, 9, 5, 0))  # 2 4 5 9 0
+
+# Trier un data frame par une colonne
+DF[order(DF$Age), ]`},
+
+{cat:"r", titre:"Arrondis : round, floor, ceiling, trunc", src:"Cours R — Chap. 3, Arrondi",
+desc:"Attention à la différence entre floor et trunc pour les nombres négatifs : trunc tronque VERS zéro.",
+code:`x <- c(-3.68, -0.667, 3.1416, 0.333, 2.52)
+
+round(x)       # -4 -1  3  0  3  (à l'entier)
+round(x, 3)    # à 3 décimales
+floor(x)       # -4 -1  3  0  2  (plus grand entier <=)
+ceiling(x)     # -3  0  4  1  3  (plus petit entier >=)
+trunc(x)       # -3  0  3  0  2  (troncature vers 0)`},
+
+{cat:"r", titre:"Sommaires matriciels : rowSums, colMeans, apply", src:"Cours R — Chap. 3, Opérations sur matrices",
+desc:"Sommes et moyennes par ligne/colonne ont leurs fonctions dédiées (rapides) ; pour tout autre sommaire, apply.",
+code:`rowSums(x)    # somme de chaque ligne
+colSums(x)    # somme de chaque colonne
+rowMeans(x)   # moyenne de chaque ligne
+colMeans(x)   # moyenne de chaque colonne
+nrow(x); ncol(x)   # dimensions
+
+# Autres sommaires -> apply
+apply(x, 1, var)      # variance par ligne
+apply(x, 2, median)   # médiane par colonne`},
+
+{cat:"r", titre:"Nombres aléatoires et premiers graphiques", src:"Cours R — Chap. 1, Exemples",
+desc:"Les premiers exemples du cours : simulation de lois, nuage de points, densité estimée.",
+code:`x <- rnorm(50)          # 50 tirages N(0, 1)
+y <- rnorm(x)           # autant que la longueur de x
+runif(12, min = 1, max = 10)  # loi uniforme
+sample(1:100, 10)             # échantillon sans remise
+sample(1:6, 20, replace = TRUE)  # avec remise (dés)
+
+plot(x, y)              # nuage de points
+plot(density(x))        # densité estimée
+hist(x)                 # histogramme
+
+ls()          # objets de l'espace de travail
+rm(x, y)      # nettoyage
+?solve        # rubrique d'aide`},
+
+{cat:"r", titre:"Classes et fonctions génériques", src:"Cours R — Chap. 6, Classes",
+desc:"print, plot et summary se comportent différemment selon la classe de l'objet. Changer la classe change le comportement !",
+code:`x <- sample(1:100, 10)
+class(x)          # "integer"
+plot(x)           # nuage de points
+
+class(x) <- "ts"  # x devient une série chronologique
+plot(x)           # ... graphique de série temporelle !
+
+methods(plot)     # toutes les méthodes de plot
+# plot.default, plot.ts, plot.histogram, ...
+# L'aide se consulte sur fun.methode : ?plot.ts`},
+
+{cat:"r", titre:"Débogage : trucs du cours", src:"Cours R — Chap. 5, Débogage",
+desc:"Les erreurs de syntaxe peuvent venir PLUSIEURS lignes avant celle pointée. print() dans une boucle permet de suivre les valeurs.",
+code:`# Erreur classique :
+# "valeur manquante là où TRUE / FALSE est requis"
+# -> un NA s'est faufilé jusqu'à un if
+
+# Suivre une procédure itérative avec print
+repeat {
+  it <- i
+  i <- (1 - (1 + it)^(-n))/k
+  print(i)                     # <- suivi des valeurs
+  if (abs((i - it)/it) < TOL)
+    break
+}
+
+# En dernier recours : exécuter le corps de la
+# fonction ligne par ligne dans l'espace de travail`},
+
+{cat:"r", titre:"Noms d'objets : règles et pièges", src:"Cours R — Chap. 2, Conventions de noms",
+desc:"Lettres, chiffres, point et _ ; jamais un chiffre en premier. R est sensible à la casse. Éviter les noms système (c, t, T, F...) et toujours écrire TRUE/FALSE en entier.",
+code:`foo <- 5       # valide
+foo.123 <- 5   # valide
+foo_123 <- 5   # valide
+.foo <- 5      # valide (objet caché dans ls())
+123foo <- 5    # INVALIDE : commence par un chiffre
+.123foo <- 5   # INVALIDE : point suivi d'un chiffre
+
+# Sensible à la casse : foo, Foo et FOO sont distincts
+# Mots réservés : if, else, for, function, TRUE, FALSE,
+#   Inf, NA, NaN, NULL, break, next, repeat, while...
+
+# Piège : T et F sont réaffectables !
+(T <- 3)    # possible... et dangereux
+TRUE <- 3   # Erreur — TRUE est protégé
+# -> toujours écrire TRUE et FALSE au long
+
+ls()                    # objets de l'espace de travail
+ls(all.names = TRUE)    # objets cachés inclus`},
+
+{cat:"r", titre:"Regrouper des expressions avec { }", src:"Cours R — Chap. 2, Les commandes R",
+desc:"Un groupe d'accolades vaut sa DERNIÈRE commande — s'il se termine par une affectation, rien n'est retourné. Règle essentielle pour comprendre les fonctions.",
+code:`{
+  a <- 2 + 3
+  b <- a
+  b          # dernière expression -> valeur du groupe
+}
+[1] 5
+
+{
+  a <- 2 + 3
+  b <- a     # se termine par une affectation
+}            # -> rien n'est affiché !
+
+# L'invite passe de > à + quand la commande
+# est incomplète en fin de ligne :
+2 -
++ 5 *
++ 3`},
+
+{cat:"r", titre:"Tableaux 3D : tranches et carottes", src:"Cours R — Chap. 2, Matrices et tableaux",
+desc:"Un array est un vecteur avec un attribut dim de longueur > 2 — un prisme rectangulaire. Un indice = une tranche, deux indices = une carotte.",
+code:`x <- array(1:60, dim = c(3, 4, 5))  # 3 x 4 x 5
+length(x)       # 60 — c'est un vecteur...
+dim(x)          # ... avec un attribut dim
+x[1, 3, 2]      # élément en position (1, 3, 2)
+
+x[, , 1]     # tranche : une matrice 3 x 4
+x[, 1, ]     # tranche d'avant en arrière
+x[1, , ]     # tranche de gauche à droite
+x[, 1, 1]    # carotte de haut en bas
+x[1, 1, ]    # carotte d'avant en arrière
+
+# Créer un array en ajoutant dim à un vecteur
+x <- 1:24
+dim(x) <- c(4, 2, 3)
+dimnames(x) <- list(1:4, c("a","b"), c("A","B","C"))`},
+
+{cat:"r", titre:"apply sur un tableau 3D", src:"Cours R — Chap. 6, apply avancé",
+desc:"MARGIN de longueur 1 applique FUN sur des tranches (matrices), de longueur 2 sur des carottes (vecteurs). Truc : les dimensions ABSENTES de MARGIN disparaissent.",
+code:`x <- array(sample(1:10, 80, rep = TRUE), c(3, 3, 4))
+
+apply(x, 3, det)         # déterminant des 4 matrices 3x3
+apply(x, 1, sum)         # sommes des tranches horizontales
+apply(x, c(1, 2), sum)   # sommes des carottes horizontales
+apply(x, c(1, 3), sum)   # carottes transversales
+apply(x, c(2, 3), sum)   # carottes verticales`},
+
+{cat:"r", titre:"Indiçage matriciel avancé", src:"Cours R — Chap. 2, Indiçage",
+desc:"Filtrer les lignes par condition, extraire la diagonale, ou indicer une matrice... avec une matrice.",
+code:`x[1, -2]           # ligne 1 sans la colonne 2
+x[c(1, 3), ]       # lignes 1 et 3
+x[-1, ]            # supprimer la 1re ligne
+x[x[, 1] > 10, ]   # lignes dont le 1er élément > 10
+
+x[rbind(c(1,1), c(2,2))]  # éléments (1,1) et (2,2)
+x[cbind(1:4, 1:4)]        # diagonale x[i, i]
+diag(x)                   # idem, plus explicite
+
+rbind(1:3)   # vecteur LIGNE  (matrice 1 x 3)
+cbind(1:3)   # vecteur COLONNE (matrice 3 x 1)`},
+
+{cat:"r", titre:"Arguments de fonctions : nommés et par défaut", src:"Cours R — Chap. 3, Appels de fonctions",
+desc:"Spécifier les arguments par nom = valeur après les deux ou trois premiers. Exemple complet avec matrix et dimnames.",
+code:`# Définition : matrix(data = NA, nrow = 1, ncol = 1,
+#                     byrow = FALSE, dimnames = NULL)
+
+matrix()    # tous les défauts -> matrice 1x1 de NA
+
+matrix(1:6, nrow = 2, ncol = 3, byrow = TRUE,
+       dimnames = list(c("Gauche", "Droit"),
+                       c("Rouge", "Vert", "Bleu")))
+
+       Rouge Vert Bleu
+Gauche     1    2    3
+Droit      4    5    6
+
+# Le 1er argument est rarement nommé ;
+# nommer les suivants évite les erreurs d'ordre`},
+
+{cat:"r", titre:"Initialiser des vecteurs : vector et raccourcis", src:"Cours R — Chap. 2, Vecteurs",
+desc:"vector(mode, longueur) initialise avec des valeurs par défaut ; numeric, logical, character sont des raccourcis. Un vecteur de longueur 0 existe mais est vide.",
+code:`vector("numeric", 5)   # 0 0 0 0 0
+numeric(5)             # équivalent
+logical(5)             # FALSE x 5
+character(5)           # chaînes vides
+complex(5)             # 0+0i x 5
+
+v <- numeric(0)   # contenant qui existe, mais vide
+length(v)         # 0
+v[1] <- 1         # possible : v existe
+
+# Cas spéciaux d'indiçage
+x[1:25]          # allonge avec des NA
+x[0]             # n'extrait rien
+x[c(1, NA, 5)]   # indice NA retourne NA
+x[2.6]           # fraction tronquée -> x[2]`},
+
+{cat:"r", titre:"Packages : bibliothèque et extensions", src:"Cours R — Chap. 3, Fonctions additionnelles",
+desc:"R charge quelques packages au démarrage ; le dépôt CRAN en compte des milliers. install.packages télécharge, library charge en mémoire.",
+code:`search()      # packages déjà en mémoire
+# ".GlobalEnv"  "package:stats"  "package:graphics"
+# "package:utils"  "package:datasets"  "package:base" ...
+
+library()     # contenu de toute la bibliothèque
+
+install.packages("actuar")   # installer depuis CRAN
+library(actuar)              # charger le package
+data(cars)                   # jeu de données intégré`},
+
+{cat:"r", titre:"Exercice corrigé : construire une liste mixte", src:"Cours R — Chap. 2, Fiche d'exercices",
+desc:"L'exercice 1 du chapitre 2 : créer une liste mêlant éléments nommés et non nommés, puis l'interroger.",
+code:`# 1) Créer la liste
+x <- list(1:5,
+          data = matrix(1:6, nrow = 2),
+          rep(0, 3),
+          test = rep(FALSE, 4))
+
+# 2) Étiquettes de la liste
+names(x)          # ""  "data"  ""  "test"
+
+# 3) Mode et longueur du 4e élément
+mode(x[[4]])      # "logical"
+length(x[[4]])    # 4
+
+# 4) Dimensions du 2e élément
+dim(x$data)       # 2 3
+
+# 5) Éléments 2 et 3 du 2e élément
+x$data[c(2, 3)]   # (rappel : rempli par colonne)
+
+# 6) Remplacer le 3e élément
+x[[3]] <- 3:8`},
+
+{cat:"r", titre:"Exercice corrigé : extractions d'un échantillon", src:"Cours R — Chap. 2, Fiche d'exercices",
+desc:"L'exercice 2 : quatre extractions classiques sur un vecteur de données.",
+code:`x <- c(1, 18, 2, 1, 5, 2, 6, 1, 12, 3,
+       13, 8, 20, 1, 5, 7, 7, 4, 14, 10)
+
+# a) Le deuxième élément
+x[2]
+
+# b) Les cinq premiers éléments
+x[1:5]          # ou head(x, 5)
+
+# c) Les éléments strictement supérieurs à 14
+x[x > 14]
+
+# d) Tout sauf les positions 6, 10 et 12
+x[-c(6, 10, 12)]`},
+
+{cat:"r", titre:"Exercice corrigé : extractions d'une matrice", src:"Cours R — Chap. 2, Fiche d'exercices",
+desc:"L'exercice 3 : matrice aléatoire 7 x 10 et extractions par indices et par condition.",
+code:`x <- matrix(sample(1:100, 70), 7, 10)
+
+# a) L'élément (4, 3)
+x[4, 3]
+
+# b) La sixième ligne
+x[6, ]
+
+# c) Les colonnes 1 et 4 simultanément
+x[, c(1, 4)]
+
+# d) Les lignes dont le 1er élément dépasse 50
+x[x[, 1] > 50, ]`},
+
+{cat:"r", titre:"ifelse vectoriel et switch", src:"Cours R — Chap. 3, Exécution conditionnelle",
+desc:"ifelse choisit élément par élément entre deux vecteurs selon une condition ; switch aiguille selon une valeur.",
+code:`notes <- c(8, 12, 15, 6, 11)
+ifelse(notes >= 10, "Admis", "Ajourné")
+# "Ajourné" "Admis" "Admis" "Ajourné" "Admis"
+
+# Combiner avec des calculs
+taux <- ifelse(montant > 100000, 0.05, 0.07)
+
+# switch : aiguillage selon un cas
+type <- "gamma"
+switch(type,
+       normal = rnorm(10),
+       gamma  = rgamma(10, 2),
+       stop("type inconnu"))`},
+
+{cat:"r", titre:"Simulation Monte Carlo avec replicate", src:"Cours R — Chap. 6, replicate",
+desc:"Répéter une expérience aléatoire des milliers de fois pour estimer une probabilité — le schéma type des études de simulation.",
+code:`# Probabilité que la somme de 2 dés dépasse 9
+essai <- function() sum(sample(1:6, 2, replace = TRUE)) > 9
+mean(replicate(10000, essai()))
+# ~0.167  (valeur exacte : 6/36)
+
+# Distribution de la moyenne d'un échantillon
+moyennes <- replicate(10000, mean(rexp(30, rate = 1/5)))
+hist(moyennes)          # ~ normale (TCL)
+mean(moyennes); sd(moyennes)`},
+
+{cat:"r", titre:"Séries chronologiques : la classe ts", src:"Cours R — Chap. 2 & 6, Classes",
+desc:"ts transforme un vecteur en série temporelle datée ; plot s'adapte automatiquement à la classe.",
+code:`# Série mensuelle démarrant en janvier 2024
+x <- ts(cumsum(rnorm(36)), start = c(2024, 1),
+        frequency = 12)
+
+start(x); end(x); frequency(x)
+plot(x)                 # graphique de série temporelle
+window(x, start = c(2025, 1))   # sous-période
+diff(x)                 # différences premières
+lag(x, -1)              # série décalée`},
+
+{cat:"r", titre:"Le schéma d-p-q-r des lois de probabilité", src:"R — Lois de probabilité (pratique)",
+desc:"Pour chaque loi, quatre fonctions : d = densité/masse, p = répartition, q = quantile, r = simulation. Le motif vaut pour norm, binom, pois, gamma, exp...",
+code:`dnorm(0)              # densité de N(0,1) en 0
+pnorm(1.96)           # P(X <= 1.96) = 0.975
+qnorm(0.975)          # quantile : 1.96
+rnorm(5, mean = 10, sd = 2)   # 5 tirages
+
+dbinom(7, size = 10, prob = 0.8)  # P(X = 7)
+pbinom(7, 10, 0.8)                # P(X <= 7)
+qpois(0.95, lambda = 5)           # quantile Poisson
+rgamma(100, shape = 2, rate = 0.5)
+pexp(3, rate = 1/2)               # exponentielle
+
+# VaR à 99 % d'un portefeuille ~ N(mu, sigma)
+qnorm(0.99, mean = 0, sd = 1) * sigma - mu`},
+
+{cat:"r", titre:"Produit matriciel %*% vs produit élément par élément *", src:"R — Calcul matriciel (pratique)",
+desc:"Piège classique : * multiplie case par case, %*% fait le vrai produit matriciel. crossprod calcule t(A) %*% B plus vite.",
+code:`A <- matrix(1:4, 2, 2)
+B <- matrix(5:8, 2, 2)
+
+A * B        # élément par élément (Hadamard)
+A %*% B      # produit matriciel
+
+A %*% solve(A)          # A fois son inverse = identité
+crossprod(A, B)         # t(A) %*% B, plus efficace
+t(A) %*% A              # équivalent de crossprod(A)
+
+# Système linéaire et régression "à la main"
+beta <- solve(t(X) %*% X) %*% t(X) %*% y`},
+
+{cat:"r", titre:"L'argument '...' dans ses propres fonctions", src:"R — Chap. 6, Les arguments ...",
+desc:"'...' capte les arguments non prévus et les transmet tels quels à une autre fonction — le mécanisme derrière apply(x, 1, mean, trim = 0.2).",
+code:`# Transmettre des options graphiques sans les prévoir
+trace_densite <- function(x, ...) {
+  plot(density(x), ...)
+}
+trace_densite(rnorm(100), main = "Densité", col = "blue")
+
+# Sommer un nombre quelconque d'arguments
+somme_tout <- function(...) {
+  args <- list(...)
+  sum(unlist(args))
+}
+somme_tout(1:3, 10, c(5, 5))   # 29`},
+
+{cat:"r", titre:"Construire le data frame d'un classement", src:"R — Chap. 2, Fil rouge du chapitre",
+desc:"Le type d'objet adapté à un tableau mêlant texte et nombres : colonnes de modes différents, tri, ajout d'une colonne calculée.",
+code:`classement <- data.frame(
+  Equipe = c("Washington", "Dallas", "Chicago", "Boston"),
+  MJ  = c(55, 56, 57, 57),
+  V   = c(36, 32, 30, 24),
+  D   = c(16, 19, 21, 31),
+  PTS = c(75, 69, 66, 50))
+
+nrow(classement)                 # nombre d'équipes
+classement[classement$Equipe == "Chicago", ]  # une fiche
+classement[3, ]                  # fiche par position
+
+# Colonne calculée : % de victoires
+classement$PctV <- round(classement$V / classement$MJ, 3)
+
+# Tri décroissant sur les points
+classement[order(-classement$PTS), ]`},
+
+{cat:"r", titre:"Chaînes de caractères : paste et format", src:"R — Manipulation de texte (pratique)",
+desc:"paste assemble des textes (sep entre arguments, collapse entre éléments), format et sprintf mettent en forme les nombres.",
+code:`paste("Taux", "annuel", sep = " ")     # "Taux annuel"
+paste0("scenario_", 1:3)   # "scenario_1" "scenario_2" ...
+paste(c("a","b","c"), collapse = "-")  # "a-b-c"
+
+sprintf("VAN = %.2f FCFA", 3308.521)
+format(1234567.891, big.mark = " ")    # "1 234 568"
+round(pi, 3); signif(123456, 2)
+
+toupper("graf"); tolower("GRAF")
+substr("actuariat", 1, 5)      # "actua"
+nchar("risque")                # 6`},
+
+/* ---------------------- VBA ---------------------- */
+{cat:"vba", titre:"Première macro : Sub ... End Sub", src:"VBA Excel — L'enregistreur de macros",
+desc:"Une procédure commence par Sub (subroutine) et se termine par End Sub. Ici, la macro applique un format de date longue à la sélection.",
+code:`Sub DateLongue()
+'
+' DateLongue Macro
+'
+    Selection.NumberFormat = "[$-x-sysdate]dddd, mmmm dd, yyyy"
+End Sub`},
+
+{cat:"vba", titre:"Colorer l'arrière-plan d'une sélection", src:"VBA Excel — Une première procédure",
+desc:"RGB(rouge, vert, bleu) définit une couleur par ses composantes. Interior.Color agit sur l'arrière-plan des cellules sélectionnées.",
+code:`Sub EnRouge()
+'
+' Arrière-plan rouge
+'
+     Selection.Interior.Color = RGB(255, 0, 0)
+End Sub
+
+Sub EnVert()
+     Selection.Interior.Color = RGB(0, 255, 0)
+End Sub`},
+
+{cat:"vba", titre:"Définir une Function et l'utiliser", src:"VBA Excel — Fonctions",
+desc:"Une Function retourne une valeur en l'affectant à son propre nom. On l'appelle ensuite depuis une procédure ou directement dans une cellule.",
+code:`Function Surface(longueur As Integer, hauteur As Integer)
+   Surface = longueur * hauteur
+End Function
+
+Sub CalculSurface()
+   Range("C2").Value = Surface(Range("A2").Value, _
+                               Range("B2").Value)
+End Sub`},
+
+{cat:"vba", titre:"Déclarer des variables avec Dim", src:"VBA Excel — Variables",
+desc:"Dim déclare une variable et son type. Static conserve la valeur entre deux exécutions de la procédure.",
+code:`Dim entier As Integer
+Dim texte As String
+Dim booleen As Boolean
+Dim v1 As Integer, c1 As String, r As Double
+
+' Variable Static : conserve sa valeur entre les appels
+Sub Incremente()
+  Static i As Integer
+  i = i + 1
+  Cells(i, 2) = i
+End Sub`},
+
+{cat:"vba", titre:"Sélectionner cellules, plages, lignes, colonnes", src:"VBA Excel — Cellules et plages",
+desc:"Range pour les adresses et plages nommées, Cells(ligne, colonne) pour un accès par indices — pratique dans les boucles.",
+code:`Range("A3").Select        ' cellule A3
+Range("B2:F6").Select     ' bloc B2 à F6
+Range("B2,F6").Select     ' cellules B2 ET F6
+Range("unePlage").Select  ' plage nommée
+Cells(4, 2).Select        ' ligne 4, colonne 2 (= B4)
+Range("3:5").Select       ' lignes 3 à 5
+Range("C:L").Select       ' colonnes C à L`},
+
+{cat:"vba", titre:"Tableaux (arrays) en VBA", src:"VBA Excel — Tableaux",
+desc:"Dim T(25) crée un tableau indexé de 0 à 25. Array() remplit un Variant en une ligne. Les tableaux multidimensionnels se déclarent avec plusieurs bornes.",
+code:`Dim T(25) As Integer      ' indices 0 à 25
+T(0) = 12
+Cells(2, 3) = T(0)
+
+' Remplissage rapide avec Array()
+Dim Prenom As Variant
+Prenom = Array("Ali", "Awa", "Issa", "Fatou")
+Cells(1, 1) = Prenom(0)
+Cells(1, 2) = Prenom(1)
+
+' Tableau à 3 dimensions
+Dim T3(2, 3, 5) As Integer`},
+
+{cat:"vba", titre:"Test If ... Then ... Else", src:"VBA Excel — Tests",
+desc:"La structure de décision de base, avec les opérateurs logiques And, Or, Not et l'opérateur Like pour les motifs.",
+code:`Dim entier As Integer
+entier = 6
+
+If entier = 5 Then
+  MsgBox "entier vaut 5"
+Else
+  MsgBox "entier est différent de 5"
+End If
+
+' Opérateurs logiques
+If a = 5 And b < 12 Then ...
+If a = 5 Or b < 12 Then ...
+If Not (a = 6) Then ...
+
+' Motif : exactement 5 chiffres
+If n Like "#####" Then MsgBox "Code postal valide"`},
+
+{cat:"vba", titre:"Test multiple avec Select Case", src:"VBA Excel — Select Case",
+desc:"Quand une variable peut prendre plusieurs valeurs, Select Case est plus lisible qu'une cascade de ElseIf.",
+code:`Select Case v
+  Case valeur1
+    ' Traitement 1
+  Case valeur2
+    ' Traitement 2
+  Case valeur3, valeur4      ' plusieurs valeurs
+    ' Traitement 3
+  Case Is > 100              ' avec comparaison
+    ' Traitement 4
+  Case Else
+    ' Tous les autres cas
+End Select`},
+
+{cat:"vba", titre:"Boucle For ... Next", src:"VBA Excel — Boucles",
+desc:"Remplir des cellules avec un compteur. Step permet d'avancer par pas (ou de reculer). Chr() convertit un code ASCII en caractère.",
+code:`' Remplir A1:H1 avec 1 à 8
+Dim i As Integer
+For i = 1 To 8
+  Cells(1, i) = i
+Next i
+
+' Remplir C3:C12 avec les lettres a à j
+For i = 3 To 12
+  Cells(i, 3) = Chr(97 + i - 3)
+Next i
+
+' À rebours, de 2 en 2
+For i = 12 To 2 Step -2
+  Cells(i, 1) = i
+Next i
+
+' Sortie prématurée : Exit For`},
+
+{cat:"vba", titre:"Boucles While, Do While, Do Until", src:"VBA Excel — Boucles conditionnelles",
+desc:"While...Wend s'exécute tant que la condition est vraie ; Do...Loop While teste APRÈS (au moins une exécution) ; Do Until tant que la condition est fausse.",
+code:`' While ... Wend
+Dim i As Integer
+i = 1
+While i < 9
+  Cells(1, i) = i
+  i = i + 1
+Wend
+
+' Do While ... Loop  (test avant)
+Do While i < 9
+  i = i + 1
+Loop
+
+' Do ... Loop While  (test après : exécutée au moins 1 fois)
+Do
+  i = i + 1
+Loop While i < 9
+
+' Do Until ... Loop  (tant que la condition est fausse)
+Do Until i >= 9
+  i = i + 1
+Loop`},
+
+{cat:"vba", titre:"Boucle For Each sur une plage", src:"VBA Excel — For Each ... Next",
+desc:"Parcourt chaque objet d'une collection — typiquement chaque cellule d'une plage — sans compteur.",
+code:`Dim cellule As Range
+For Each cellule In Range("A1:A10")
+  If cellule.Value > 20 Then
+    cellule.Interior.Color = RGB(255, 255, 0)
+  End If
+Next cellule`},
+
+{cat:"vba", titre:"Gestion d'erreurs : On Error", src:"VBA Excel — Gestion d'erreurs",
+desc:"On Error GoTo branche vers un gestionnaire ; Resume reprend l'exécution sur la ligne fautive ; On Error Resume Next ignore les erreurs ; On Error GoTo 0 annule le gestionnaire.",
+code:`Sub Division()
+  On Error GoTo gestionErreurs
+  Dim a As Integer
+  a = InputBox("Entrez un entier")
+  Cells(1, 1) = 100 / a
+  Exit Sub
+
+gestionErreurs:
+  MsgBox "Erreur : " & Err.Description
+  Resume        ' réexécute la ligne fautive
+End Sub
+
+On Error Resume Next   ' poursuivre malgré l'erreur
+On Error GoTo 0        ' annuler le gestionnaire`},
+
+{cat:"vba", titre:"MsgBox et InputBox", src:"VBA Excel — Messages",
+desc:"MsgBox comme méthode affiche un message ; comme fonction elle retourne le bouton cliqué. InputBox demande une saisie à l'utilisateur.",
+code:`' Méthode : simple message
+MsgBox "Traitement terminé !"
+
+' Fonction : récupérer la réponse
+Dim reponse As Integer
+reponse = MsgBox("Continuer ?", vbYesNo + vbQuestion, "Confirmation")
+If reponse = vbYes Then
+  MsgBox "On continue"
+End If
+
+' Saisie utilisateur
+Dim nom As String
+nom = InputBox("Quel est votre nom ?", "Identification")`},
+
+{cat:"vba", titre:"Traitement du texte", src:"VBA Excel — Traitement du texte",
+desc:"Longueur, extraction de sous-chaînes, espaces, casse, conversion et remplacement — l'essentiel des fonctions chaînes.",
+code:`Len(chaine)               ' longueur
+Left(chaine, 3)           ' 3 premiers caractères
+Right(chaine, 3)          ' 3 derniers
+Mid(chaine, 2, 4)         ' 4 caractères dès la position 2
+Trim(chaine)              ' supprime espaces début + fin
+LTrim(chaine); RTrim(chaine)
+UCase(chaine)             ' MAJUSCULES
+LCase(chaine)             ' minuscules
+Val(chaine)               ' valeur numérique d'une chaîne
+Replace(chaine, "ancien", "nouveau")
+Format(1234.5, "# ##0.00") ' mise en forme`},
+
+{cat:"vba", titre:"Dates : fonctions de base et intervalles", src:"VBA Excel — Traitement des dates",
+desc:"Date, Now et les fonctions d'intervalle DateAdd/DateDiff pour calculer des échéances — utile en finance.",
+code:`Date                       ' date du jour
+Now                        ' date + heure
+Day(Date); Month(Date); Year(Date)
+
+IsDate("15/03/2026")       ' True si convertible en date
+CDate("15/03/2026")        ' conversion en Date
+
+DateAdd("m", 3, Date)      ' + 3 mois
+DateAdd("yyyy", 1, Date)   ' + 1 an
+DateDiff("d", date1, date2)  ' jours entre 2 dates
+Format(Date, "dddd dd mmmm yyyy")`},
+
+{cat:"vba", titre:"Classeurs : ouvrir, fermer, enregistrer", src:"VBA Excel — Traitement des classeurs",
+desc:"L'objet Workbooks gère les classeurs. Dim/Set créent des références vers des objets classeur ou feuille.",
+code:`Workbooks.Add                       ' classeur vierge
+Workbooks.Open "C:\\Data\\ventes.xlsx"
+ActiveWorkbook.Close SaveChanges:=True
+ActiveWorkbook.SaveAs "C:\\Data\\rapport.xlsx"
+
+' Références objets avec Dim et Set
+Dim wb As Workbook
+Dim ws As Worksheet
+Set wb = Workbooks.Add
+Set ws = wb.Worksheets(1)
+ws.Name = "Résultats"
+ws.Range("A1") = "Rapport GRAF"`},
+
+{cat:"vba", titre:"Utiliser les fonctions d'Excel en VBA", src:"VBA Excel — WorksheetFunction",
+desc:"Application.WorksheetFunction donne accès aux fonctions de feuille de calcul : Min, Max, Average, CountIf…",
+code:`Dim mini As Double, maxi As Double, moy As Double
+
+mini = Application.WorksheetFunction.Min(Range("A1:A20"))
+maxi = Application.WorksheetFunction.Max(Range("A1:A20"))
+moy  = Application.WorksheetFunction.Average(Range("A1:A20"))
+
+' Nombre de cellules supérieures à 20
+Dim n As Long
+n = Application.WorksheetFunction.CountIf(Range("A1:A20"), ">20")
+MsgBox "Cellules > 20 : " & n`},
+
+{cat:"vba", titre:"Police et attributs avec With ... End With", src:"VBA Excel — Modifier la mise en forme",
+desc:"Le bloc With évite de répéter l'objet pour enchaîner plusieurs propriétés de mise en forme.",
+code:`Selection.Font.Name = "Courier"   ' police
+Selection.Font.Bold = True        ' gras
+Selection.Font.Italic = True      ' italique
+
+' Plus propre avec un bloc With :
+With Selection
+  .Interior.Color = RGB(255, 0, 0)
+  .Font.Name = "Courier"
+  .Font.Bold = True
+  .Font.Italic = True
+End With
+
+Range("A2:C5").Font.Size = 16
+Range("A2:C5").Font.Underline = True
+Range("A2:C5").Font.FontStyle = "Bold Italic"`},
+
+{cat:"vba", titre:"Colorer le texte : cellule, plage, lignes, colonnes", src:"VBA Excel — Couleur du texte",
+desc:"Font.Color s'applique à toutes les granularités : cellule active, sélection, plage, lignes, colonnes ou feuille entière.",
+code:`ActiveCell.Font.Color = RGB(255, 0, 0)      ' cellule active
+Selection.Font.Color = RGB(255, 0, 0)       ' sélection
+Range("A2:C5").Font.Color = RGB(255, 0, 0)  ' plage
+Rows("6:9").Font.Color = RGB(255, 0, 0)     ' lignes 6 à 9
+Range("2:2, 5:5, 9:9").Font.Color = RGB(255, 0, 0)
+Columns("B:D").Font.Color = RGB(255, 0, 0)  ' colonnes B à D
+Range("A:A, C:C").Font.Color = RGB(255, 0, 0)
+Cells.Font.Color = RGB(255, 0, 0)           ' toute la feuille
+Feuil2.Cells.Font.Color = RGB(255, 0, 0)    ' autre feuille`},
+
+{cat:"vba", titre:"Copier-coller : Copy et PasteSpecial", src:"VBA Excel — Copier-coller",
+desc:"Range.Copy destination copie en une instruction. PasteSpecial ne colle que les valeurs ou que les formats.",
+code:`Range("G5").Copy Range("G30")     ' cellule vers cellule
+Range("A:A").Copy Range("G:G")    ' colonne entière
+Range("13:13").Copy Range("25:25")  ' ligne entière
+Range("A2:C3").Copy Worksheets("Feuil2").Range("A1")
+
+' Coller seulement les VALEURS
+range1.Copy
+Range("E2").Select
+ActiveCell.PasteSpecial Paste:=xlPasteValues
+
+' Coller seulement les FORMATS
+range1.Copy
+ActiveCell.PasteSpecial Paste:=xlPasteFormats`},
+
+{cat:"vba", titre:"Dim et Set : variables objets", src:"VBA Excel — Dim et Set",
+desc:"Set affecte un OBJET (feuille, plage, classeur) à une variable. Penser à libérer avec Nothing en fin de procédure.",
+code:`Dim feuille As Worksheet
+Set feuille = Sheets("Feuil1")   ' ou Sheets(1)
+
+Dim plage As Range
+Set plage = Range("A2:A9")
+
+Dim wb As Workbook
+Set wb = ActiveWorkbook
+
+Dim wb2 As Workbook
+Set wb2 = Workbooks.Add
+
+' Libérer les objets à la fin
+Set feuille = Nothing
+Set plage = Nothing
+Set wb = Nothing`},
+
+{cat:"vba", titre:"Ajouter des feuilles à un classeur", src:"VBA Excel — Nouveau classeur, nouvelle feuille",
+desc:"Sheets.Add avec Before/After contrôle la position d'insertion, et Name la nomme dans la foulée.",
+code:`' Avant la feuille active
+Sheets.Add.Name = "NouvelleFeuille"
+
+' En dernière position
+Sheets.Add(After:=Worksheets(Worksheets.Count)).Name = _
+    "DerniereFeuille"
+
+' En première position
+Sheets.Add(Before:=Worksheets(1)).Name = "PremiereFeuille"
+
+' En troisième position
+Sheets.Add(After:=Worksheets(2)).Name = "TroisiemeFeuille"`},
+
+{cat:"vba", titre:"Tracer un graphique en VBA", src:"VBA Excel — Tracé d'un graphique",
+desc:"ChartObjects.Add(gauche, haut, largeur, hauteur) crée le conteneur ; on définit ensuite le type et les séries.",
+code:`Dim feuille As Worksheet
+Dim graphique As ChartObject
+
+Set feuille = Sheets("Feuil1")
+Set graphique = feuille.ChartObjects.Add(60, 50, 500, 300)
+
+With graphique.Chart
+  .ChartType = xlLineMarkers
+  .SeriesCollection.NewSeries
+  With .SeriesCollection(1)
+     .Values = feuille.Range("A2:C2")
+     .XValues = feuille.Range("A1:C1")
+  End With
+End With
+
+Set graphique = Nothing
+Set feuille = Nothing
+
+' Graphique combiné : colonnes + courbe sur axe secondaire
+ActiveChart.FullSeriesCollection(1).ChartType = xlColumnClustered
+ActiveChart.FullSeriesCollection(2).ChartType = xlLine
+ActiveChart.FullSeriesCollection(2).AxisGroup = 2`},
+
+{cat:"vba", titre:"Colorer des lignes selon la valeur d'une cellule", src:"VBA Excel — Couleur en fonction de la valeur",
+desc:"Exemple du cours : si la valeur en colonne G est >= 10,5 la ligne passe en orange, sinon en vert — mise en forme conditionnelle par code.",
+code:`Dim i As Integer
+
+For i = 2 To 9
+  If Cells(i, 7) >= 10.5 Then
+    Range(Cells(i, 1), Cells(i, 7)).Interior.Color = _
+        RGB(255, 128, 128)   ' orange
+  Else
+    Range(Cells(i, 1), Cells(i, 7)).Interior.Color = _
+        RGB(128, 255, 128)   ' vert
+  End If
+Next i`},
+
+{cat:"vba", titre:"Exécuter une procédure à heure fixe : OnTime", src:"VBA Excel — Application.OnTime",
+desc:"Depuis Workbook_Open, programmer l'exécution d'une macro à 12h30, ou après un délai (Now + TimeValue).",
+code:`' Dans ThisWorkbook :
+Private Sub Workbook_Open()
+  Application.OnTime TimeValue("12:30:00"), "manger"
+End Sub
+
+' Dans un module :
+Sub manger()
+  MsgBox "Il est 12h30 : pause déjeuner !"
+End Sub
+
+' Exécution 1 minute après l'ouverture
+Private Sub Workbook_Open()
+  Application.OnTime Now + TimeValue("00:01:00"), "alerte"
+End Sub
+
+Sub alerte()
+  MsgBox "Le classeur est ouvert depuis une minute."
+End Sub`},
+
+{cat:"vba", titre:"Raccourci clavier personnalisé : OnKey", src:"VBA Excel — Application.OnKey",
+desc:"Associer une procédure à une combinaison de touches : ^ = Ctrl, % = Alt, + = Maj.",
+code:`' Dans ThisWorkbook : Ctrl + Alt + J lance "raccourci"
+Private Sub Workbook_Open()
+  Application.OnKey "^%j", "raccourci"
+End Sub
+
+Sub raccourci()
+  MsgBox "Ctrl + Alt + J détecté !"
+End Sub
+
+' Codes : ^ = Ctrl   % = Alt   + = Maj
+' "{F5}" = touche F5, "{DELETE}", "{HOME}"...
+' Désactiver : Application.OnKey "^%j"`},
+
+{cat:"vba", titre:"Fichiers : copier, supprimer, tester l'existence", src:"VBA Excel — Manipuler des fichiers",
+desc:"FileCopy duplique, Kill supprime, Dir() teste l'existence (chaîne vide si introuvable).",
+code:`' Copier un fichier
+FileCopy "c:\\data\\encours\\Paye.xlsm", _
+         "c:\\data\\encours\\Paye-Janvier.xlsm"
+
+' Supprimer un fichier
+Kill "c:\\data\\encours\\Paye-Fevrier.xlsm"
+
+' Tester si un fichier existe
+Dim Fichier As String
+Fichier = Dir("c:\\data\\A lire.txt")
+If Fichier <> "" Then
+  MsgBox "Le fichier '" & Fichier & "' existe"
+Else
+  MsgBox "Le fichier n'a pas été trouvé"
+End If`},
+
+{cat:"vba", titre:"Lister les fichiers d'un dossier", src:"VBA Excel — Lister les fichiers",
+desc:"Dir(dossier) retourne le premier fichier, puis Dir sans argument retourne les suivants — boucle jusqu'à la chaîne vide.",
+code:`Dim Dossier As String, Fichier As String, i As Integer
+
+Dossier = "C:\\data\\encours\\"
+i = 0
+Fichier = Dir(Dossier)
+
+Do While Fichier <> ""
+  i = i + 1
+  Sheets("Feuil1").Range("A" & i) = Fichier
+  Fichier = Dir     ' fichier suivant
+Loop
+
+MsgBox i & " fichiers trouvés"`},
+
+{cat:"vba", titre:"Écrire dans un fichier texte", src:"VBA Excel — Sauvegarde dans un fichier texte",
+desc:"Open For Output ouvre en écriture, Print #f écrit une ligne, Close referme. FreeFile fournit un numéro de canal libre.",
+code:`Sub Sauvegarder()
+  On Error GoTo Erreur
+  Dim Fichier As String, f As Integer
+
+  Fichier = "c:\\data\\fichiertexte.txt"
+  f = FreeFile
+
+  Open Fichier For Output As #f
+  Print #f, Chaine
+  Close #f
+
+  MsgBox "Le texte a été sauvegardé dans : " & Fichier
+  Exit Sub
+Erreur:
+  MsgBox "Le fichier de sortie est inaccessible"
+End Sub
+' For Output = écraser ; For Append = ajouter à la fin`},
+
+{cat:"vba", titre:"Lire un fichier texte ligne par ligne", src:"VBA Excel — Lecture d'un fichier texte",
+desc:"Open For Input + Line Input dans une boucle While Not EOF : chaque ligne lue est copiée dans la feuille.",
+code:`Dim f As Integer, i As Integer, UneLigne As String
+f = FreeFile
+
+Open Fichier For Input As #f
+i = 0
+
+While Not EOF(f)
+  i = i + 1
+  Line Input #f, UneLigne
+  Cells(i, 2) = UneLigne
+Wend
+
+Close #f`},
+
+{cat:"vba", titre:"Message dans la barre d'état", src:"VBA Excel — Barre d'état",
+desc:"Application.StatusBar affiche un texte en bas d'Excel — pratique pour suivre l'avancement d'un traitement long.",
+code:`Application.StatusBar = "Ce message est affiché par VBA"
+
+' Suivi d'avancement dans une boucle
+For i = 1 To 1000
+  Application.StatusBar = "Traitement : " & i & " / 1000"
+  ' ... calculs ...
+Next i
+
+' Rendre la main à Excel
+Application.StatusBar = False`},
+
+{cat:"vba", titre:"Opérateurs mathématiques : / vs \\ vs Mod", src:"VBA Excel — Traitement des nombres",
+desc:"Trois divisions différentes : / division réelle, \\ division entière, Mod le reste. Debug.Print affiche dans la fenêtre Exécution (Ctrl+G).",
+code:`Dim n1 As Double, n2 As Double
+n1 = 13.34
+n2 = 3.46
+
+Debug.Print "n1^3 = " & n1 ^ 3      ' 2373.927...
+Debug.Print "n1/n2 = " & n1 / n2    ' 3.855...
+Debug.Print "n1\\n2 = " & n1 \\ n2    ' 4  (division entière)
+Debug.Print "n1 Mod n2 = " & n1 Mod n2  ' 1  (reste)`},
+
+{cat:"vba", titre:"Fonctions mathématiques intégrées", src:"VBA Excel — Fonctions mathématiques",
+desc:"L'arsenal numérique de VBA : valeur absolue, racine, arrondi, aléatoire, signe, logarithme...",
+code:`Abs(-5.2)       ' 5.2   valeur absolue
+Sqr(16)         ' 4     racine carrée
+Int(3.7)        ' 3     partie entière
+Fix(-3.7)       ' -3    partie entière (vers 0)
+Round(3.456, 2) ' 3.46  arrondi à 2 décimales
+Sgn(-8)         ' -1    signe (-1, 0 ou 1)
+Exp(1)          ' 2.718 exponentielle
+Log(100)        '       logarithme népérien
+Rnd()           '       aléatoire entre 0 et 1
+
+' Entier aléatoire entre 1 et 6 (dé)
+Int(Rnd() * 6) + 1
+
+Sin(x); Cos(x); Tan(x); Atn(x)   ' trigonométrie`},
+
+{cat:"vba", titre:"Fonctions de conversion : CInt, CDbl, CStr, Val", src:"VBA Excel — Conversions",
+desc:"Convertir explicitement entre types : chaîne vers nombre, nombre vers chaîne, arrondi vers entier.",
+code:`CInt(pi)          ' 3       vers Integer (arrondit)
+CDbl(12.456789)   '         vers Double
+CStr(123.45)      ' "123.45" vers String
+Val("123.45 €")   ' 123.45  évalue le début numérique
+
+MsgBox CInt(3.14159)   ' affiche 3
+
+' Vérifier avant de convertir
+If IsNumeric(texte) Then n = CDbl(texte)
+If IsDate(texte) Then d = CDate(texte)`},
+
+{cat:"vba", titre:"ComboBox : remplir une liste déroulante", src:"VBA Excel — UserForms, ComboBox",
+desc:"Deux méthodes : la propriété RowSource pointe vers une plage, ou AddItem ajoute élément par élément dans UserForm_Initialize. ListIndex fixe la valeur par défaut (0 = premier).",
+code:`' Méthode 1 : RowSource = "Feuil2!A2:A6" (propriété)
+
+' Méthode 2 : par code
+Private Sub UserForm_Initialize()
+  ComboBox1.AddItem "Bertrand"
+  ComboBox1.AddItem "Pierre"
+  ComboBox1.AddItem "Nathalie"
+  ComboBox1.AddItem "Pierric"
+  ComboBox1.AddItem "Liliane"
+End Sub
+
+' Valeur par défaut : 3e élément (index 2)
+Private Sub UserForm_Activate()
+  ComboBox1.ListIndex = 2
+End Sub`},
+
+{cat:"vba", titre:"TextBox et CheckBox : réagir aux événements", src:"VBA Excel — UserForms, contrôles",
+desc:"KeyUp capte chaque frappe dans une TextBox ; Change réagit au (dé)cochage d'une CheckBox.",
+code:`' Copier la saisie dans A1 à chaque frappe
+Private Sub TextBox1_KeyUp(ByVal KeyCode As _
+    MSForms.ReturnInteger, ByVal Shift As Integer)
+  Cells(1, 1).Value = TextBox1.Text
+End Sub
+
+' Adapter l'étiquette selon l'état de la case
+Private Sub CheckBox1_Change()
+  If CheckBox1.Value = True Then
+       CheckBox1.Caption = "Case cochée"
+  Else
+       CheckBox1.Caption = "Case décochée"
+  End If
+End Sub`},
+
+{cat:"vba", titre:"SpinButton : compteur à flèches", src:"VBA Excel — UserForms, SpinButton",
+desc:"Min, Max et SmallChange paramètrent le compteur ; l'événement Change affiche la valeur courante.",
+code:`' Paramétrer le SpinButton depuis 3 TextBox
+Private Sub CommandButton1_Click()
+  With SpinButton1
+     .Min = TextBox1.Value
+     .Max = TextBox2.Value
+     .SmallChange = TextBox3.Value
+  End With
+  Label4.Caption = "Valeur actuelle : 0"
+  MultiPage1.Value = 1   ' bascule sur la 2e page
+End Sub
+
+' Afficher la valeur à chaque clic sur les flèches
+Private Sub SpinButton1_Change()
+  Label4.Caption = "Valeur actuelle : " & SpinButton1.Value
+End Sub`},
+
+{cat:"vba", titre:"Image cliquable dans un UserForm", src:"VBA Excel — UserForms, images",
+desc:"LoadPicture charge une image ; l'événement MouseUp permet d'alterner entre deux images au clic.",
+code:`Dim papillon As String
+
+Private Sub UserForm_Initialize()
+   papillon = "papillon1"
+End Sub
+
+Private Sub Image1_MouseUp(ByVal Button As Integer, _
+    ByVal Shift As Integer, ByVal X As Single, ByVal Y As Single)
+  If papillon = "papillon1" Then
+     papillon = "papillon2"
+     Image1.Picture = LoadPicture("C:\\Images\\papillon2.jpg")
+  Else
+    papillon = "papillon1"
+    Image1.Picture = LoadPicture("C:\\Images\\papillon1.jpg")
+  End If
+End Sub
+
+' Retirer l'image de fond d'un UserForm :
+' UserForm1.Picture = LoadPicture()`},
+
+{cat:"vba", titre:"Créer et manipuler des dossiers", src:"VBA Excel — Manipuler des dossiers",
+desc:"MkDir crée un dossier, RmDir le supprime — avec gestion d'erreur si le dossier existe déjà.",
+code:`MkDir "c:\\data\\excel"     ' créer un dossier
+RmDir "c:\\data\\excel"     ' supprimer (s'il est vide)
+
+' Créer seulement s'il n'existe pas
+If Dir("c:\\data\\excel", vbDirectory) = "" Then
+  MkDir "c:\\data\\excel"
+Else
+  MsgBox "Le dossier existe déjà"
+End If`},
+
+{cat:"vba", titre:"Événements de classeur : Open et BeforeClose", src:"VBA Excel — Procédures événementielles",
+desc:"Dans ThisWorkbook : Workbook_Open s'exécute à l'ouverture, Workbook_BeforeClose juste avant la fermeture — idéal pour initialiser ou sauvegarder.",
+code:`' Dans ThisWorkbook (double-clic dans la fenêtre Projet)
+
+Private Sub Workbook_Open()
+  MsgBox "Bienvenue ! Classeur ouvert le " & Date
+  Application.OnKey "^%j", "raccourci"
+End Sub
+
+Private Sub Workbook_BeforeClose(Cancel As Boolean)
+  ThisWorkbook.Save        ' sauvegarde automatique
+  Application.StatusBar = False
+End Sub`},
+
+{cat:"vba", titre:"ListBox : sélection multiple", src:"VBA Excel — UserForms, ListBox",
+desc:"Avec MultiSelect activé, on parcourt Selected(i) pour récupérer tous les éléments cochés.",
+code:`Private Sub UserForm_Initialize()
+  Dim v As Variant
+  For Each v In Array("Abidjan", "Bouaké", "Yamoussoukro", _
+                      "San-Pédro", "Korhogo")
+    ListBox1.AddItem v
+  Next v
+  ListBox1.MultiSelect = fmMultiSelectMulti
+End Sub
+
+Private Sub CommandButton1_Click()
+  Dim i As Integer, choix As String
+  For i = 0 To ListBox1.ListCount - 1
+    If ListBox1.Selected(i) Then
+      choix = choix & ListBox1.List(i) & vbCrLf
+    End If
+  Next i
+  MsgBox "Villes choisies :" & vbCrLf & choix
+End Sub`},
+
+{cat:"vba", titre:"OptionButton : un seul choix possible", src:"VBA Excel — UserForms, OptionButton",
+desc:"Les boutons radio placés dans un même Frame s'excluent mutuellement ; l'événement Change réagit au choix.",
+code:`' Boutons placés dans un cadre (Frame) : un seul actif
+Private Sub OptionButton1_Change()
+  If OptionButton1.Value = True Then
+    Label1.Caption = "Paiement mensuel choisi"
+  End If
+End Sub
+
+Private Sub CommandButton1_Click()
+  If OptionButton1.Value Then
+    Cells(1, 2) = "Mensuel"
+  ElseIf OptionButton2.Value Then
+    Cells(1, 2) = "Trimestriel"
+  ElseIf OptionButton3.Value Then
+    Cells(1, 2) = "Annuel"
+  End If
+End Sub`},
+
+{cat:"vba", titre:"Calculs dans un UserForm", src:"VBA Excel — Des calculs dans un UserForm",
+desc:"Additionner le contenu de deux TextBox : convertir avec Val() avant de calculer, sinon VBA concatène les chaînes !",
+code:`Private Sub CommandButton1_Click()
+  Dim a As Double, b As Double
+
+  ' Sans Val() : "2" & "3" donnerait "23" !
+  a = Val(TextBox1.Value)
+  b = Val(TextBox2.Value)
+
+  Label3.Caption = "Somme : " & (a + b)
+  Cells(1, 3) = a + b
+End Sub`},
+
+{cat:"vba", titre:"Copier une plage dans un fichier texte", src:"VBA Excel — Copie de A1:A5 dans un fichier texte",
+desc:"Boucler sur la plage et écrire chaque cellule avec Print #f — export texte simple sans passer par Enregistrer sous.",
+code:`Sub ExporterPlage()
+  On Error GoTo Erreur
+  Dim f As Integer, cellule As Range
+
+  f = FreeFile
+  Open "c:\\data\\sauvegarde.txt" For Output As #f
+
+  For Each cellule In Range("A1:A5")
+    Print #f, cellule.Value
+  Next cellule
+
+  Close #f
+  MsgBox "Plage exportée !"
+  Exit Sub
+Erreur:
+  MsgBox "Le fichier de sortie est inaccessible"
+End Sub`},
+
+{cat:"vba", titre:"InputBox avec validation numérique", src:"VBA Excel — InputBox et conversions",
+desc:"Toujours vérifier la saisie avec IsNumeric avant de convertir — l'utilisateur peut taper n'importe quoi ou annuler.",
+code:`Sub SaisirMontant()
+  Dim saisie As String, montant As Double
+
+  saisie = InputBox("Montant du prêt (FCFA) :", "Saisie")
+
+  If saisie = "" Then
+    MsgBox "Saisie annulée"
+    Exit Sub
+  ElseIf Not IsNumeric(saisie) Then
+    MsgBox "Veuillez entrer un nombre !"
+    Exit Sub
+  End If
+
+  montant = CDbl(saisie)
+  Cells(2, 2) = montant
+End Sub`},
+
+{cat:"vba", titre:"Sortir d'une boucle : Exit For, Exit Do", src:"VBA Excel — Quitter une boucle prématurément",
+desc:"Interrompre la recherche dès que la valeur est trouvée : inutile de parcourir le reste.",
+code:`' Rechercher la première cellule contenant "Total"
+Dim i As Integer, ligneTotal As Integer
+
+For i = 1 To 1000
+  If Cells(i, 1).Value = "Total" Then
+    ligneTotal = i
+    Exit For          ' on arrête dès qu'on a trouvé
+  End If
+Next i
+
+' Même principe dans un Do
+Do While Cells(i, 1) <> ""
+  If Cells(i, 1) < 0 Then Exit Do
+  i = i + 1
+Loop`},
+
+{cat:"vba", titre:"Formats de nombres : NumberFormat", src:"VBA Excel — Format des cellules",
+desc:"Appliquer un format monétaire, pourcentage ou date par code — le pendant VBA de Format de cellule.",
+code:`Range("B2:B20").NumberFormat = "# ##0.00"       ' milliers
+Range("C2:C20").NumberFormat = "# ##0 \\" FCFA\\""  ' monétaire
+Range("D2:D20").NumberFormat = "0.00%"          ' pourcentage
+Range("E2:E20").NumberFormat = "dd/mm/yyyy"     ' date
+Range("F2:F20").NumberFormat = "@"              ' texte
+
+' Alignement et bordures au passage
+With Range("B2:F20")
+  .HorizontalAlignment = xlCenter
+  .Borders.LineStyle = xlContinuous
+End With`},
+
+{cat:"vba", titre:"Trouver la dernière ligne remplie", src:"VBA Excel — Parcourir des données",
+desc:"Le réflexe indispensable pour boucler sur des données de taille variable : End(xlUp) depuis le bas de la feuille.",
+code:`Dim derniere As Long
+derniere = Cells(Rows.Count, 1).End(xlUp).Row
+
+MsgBox "Dernière ligne remplie : " & derniere
+
+' Boucler sur toutes les données de la colonne A
+Dim i As Long, total As Double
+For i = 2 To derniere
+  total = total + Cells(i, 2).Value
+Next i
+Cells(derniere + 1, 2) = total
+
+' Dernière colonne remplie d'une ligne
+Dim dcol As Long
+dcol = Cells(1, Columns.Count).End(xlToLeft).Column`},
+
+{cat:"vba", titre:"Propriétés du classeur : Name, Path, FullName", src:"VBA Excel — Propriétés d'un classeur",
+desc:"Connaître le nom et l'emplacement du classeur actif — utile pour sauvegarder à côté du fichier source.",
+code:`MsgBox ActiveWorkbook.Name       ' "rapport.xlsx"
+MsgBox ActiveWorkbook.Path       ' "C:\\data\\encours"
+MsgBox ActiveWorkbook.FullName   ' chemin complet
+
+' Sauvegarder un export à côté du classeur
+Dim chemin As String
+chemin = ThisWorkbook.Path & "\\export.txt"
+
+' Le classeur a-t-il été modifié depuis la sauvegarde ?
+If ActiveWorkbook.Saved = False Then
+  MsgBox "Modifications non enregistrées !"
+End If
+
+Application.DisplayAlerts = False   ' masquer les alertes
+ActiveWorkbook.SaveAs chemin
+Application.DisplayAlerts = True`},
+
+{cat:"vba", titre:"Afficher et fermer un UserForm", src:"VBA Excel — UserForms, cycle de vie",
+desc:"Show affiche la boîte, Unload Me la ferme et la décharge. Initialize se déclenche au chargement, Activate à chaque affichage.",
+code:`' Depuis un module : afficher la boîte
+Sub OuvrirFormulaire()
+  UserForm1.Show
+End Sub
+
+' Bouton Annuler : fermer la boîte
+Private Sub CommandButton2_Click()
+  Unload Me
+End Sub
+
+' Bouton Valider : récupérer puis fermer
+Private Sub CommandButton1_Click()
+  Cells(1, 1) = TextBox1.Value
+  Unload Me
+End Sub
+
+' Ordre des événements :
+' Initialize (chargement) -> Activate (affichage)`},
+
+{cat:"vba", titre:"Naviguer entre les feuilles", src:"VBA Excel — Le modèle objet",
+desc:"Activer, compter, parcourir et protéger les feuilles d'un classeur avec la collection Worksheets.",
+code:`Sheets("Feuil2").Activate          ' activer une feuille
+Worksheets.Count                    ' nombre de feuilles
+
+' Parcourir toutes les feuilles
+Dim ws As Worksheet
+For Each ws In Worksheets
+  Debug.Print ws.Name
+Next ws
+
+' Écrire dans une feuille sans l'activer
+Worksheets("Feuil3").Range("A1") = "Résultat"
+
+' Renommer, masquer, protéger
+Sheets(1).Name = "Données"
+Sheets("Brouillon").Visible = False
+Sheets("Données").Protect Password:="graf2026"`},
+
+/* ---------------------- PYTHON ---------------------- */
+{cat:"py", titre:"Statistiques descriptives et tableau croisé", src:"Data Mining — Chap. 2, Analyse exploratoire",
+desc:"Premier réflexe de l'EDA : décrire les variables et croiser les catégorielles avec pd.crosstab (exemple sur données de prêts HMDA).",
+code:`import pandas as pd
+
+df = pd.read_csv("hmda_il.csv")
+df.head()
+df.info()
+df.describe()             # stats des variables numériques
+df.isna().sum()           # valeurs manquantes par colonne
+
+# Tableau croisé de deux variables catégorielles
+pd.crosstab(index=df["derived_race"],
+            columns=df["action_taken"],
+            normalize="index")   # proportions par ligne`},
+
+{cat:"py", titre:"Visualisation : histogrammes et heatmap de corrélation", src:"Data Mining — Chap. 2, Exploration visuelle",
+desc:"matplotlib + seaborn pour comprendre la structure des données : distribution de chaque variable, puis matrice de corrélation.",
+code:`import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Distribution de chaque variable numérique
+for col in df.select_dtypes("number").columns:
+    plt.figure(figsize=(7, 4))
+    sns.histplot(df[col], kde=True)
+    plt.title(col)
+    plt.show()
+
+# Matrice de corrélation
+fig = plt.figure(figsize=(12, 10))
+sns.heatmap(df.corr(numeric_only=True),
+            annot=True, cmap="coolwarm", center=0)
+plt.show()`},
+
+{cat:"py", titre:"Loi binomiale avec scipy.stats", src:"Data Mining — Chap. 3, Distributions",
+desc:"Exemple du cours : 70 % des clients sont satisfaits ; sur un échantillon de 6 clients, probabilité de k clients satisfaits.",
+code:`import numpy as np
+import scipy.stats as stats
+import matplotlib.pyplot as plt
+
+p = 0.7          # 70 % de clients satisfaits
+n = 6            # échantillon de 6 clients
+k = np.arange(0, n + 1)
+
+binomial = stats.binom.pmf(k, n, p)
+
+plt.plot(k, binomial, 'o-')
+plt.title('Binomiale : n = %i, p = %.2f' % (n, p), fontsize=15)
+plt.xlabel('Nombre de paiements')
+plt.ylabel('Probabilité de paiement')
+plt.show()`},
+
+{cat:"py", titre:"Lois de Bernoulli et de Poisson", src:"Data Mining — Chap. 3, Distributions",
+desc:"Bernoulli pour un essai unique (p = 0,6) ; Poisson pour un nombre d'événements par unité de temps (appels par minute).",
+code:`from scipy.stats import bernoulli, poisson
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Bernoulli(p = 0.6)
+bd = bernoulli(0.6)
+X = np.array([0, 1])
+plt.bar(X, bd.pmf(X), color='orange')
+plt.title('Distribution de Bernoulli (p = 0.6)')
+plt.show()
+
+# Poisson : nombre d'appels par minute
+taux = 4
+n = np.arange(0, 15)
+probas = poisson.pmf(n, taux)
+plt.plot(n, probas, 'o-')
+plt.title('Poisson : $\\lambda$ = %i' % taux)
+plt.xlabel("Nombre d'appels en une minute")
+plt.show()`},
+
+{cat:"py", titre:"Théorème central limite par simulation", src:"Data Mining — Chap. 3, Échantillonnage",
+desc:"La distribution des moyennes d'échantillons tend vers une normale, quelle que soit la distribution d'origine.",
+code:`import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+population = df["loan_amount"].dropna().values
+
+moyennes = []
+for _ in range(1000):
+    ech = np.random.choice(population, 100, replace=True)
+    moyennes.append(ech.mean())
+
+fig, ax = plt.subplots()
+sns.histplot(moyennes, kde=True, ax=ax)
+ax.set_title("Distribution des moyennes d'échantillons")
+plt.show()`},
+
+{cat:"py", titre:"Tests statistiques : Shapiro et t de Student", src:"Data Mining — Chap. 4, Statistiques inférentielles",
+desc:"Shapiro-Wilk teste la normalité ; ttest_ind compare les moyennes de deux groupes indépendants.",
+code:`from scipy.stats import shapiro, ttest_ind
+
+# Normalité (H0 : la variable suit une loi normale)
+stat, p = shapiro(df["income"].dropna())
+print("p-value =", p)
+if p > 0.05:
+    print("Normalité non rejetée")
+
+# Comparaison de deux moyennes
+groupe_a = df[df["segment"] == "A"]["montant"]
+groupe_b = df[df["segment"] == "B"]["montant"]
+stat, p = ttest_ind(groupe_a, groupe_b)
+print("t = %.3f, p = %.4f" % (stat, p))`},
+
+{cat:"py", titre:"ANOVA à un facteur avec statsmodels", src:"Data Mining — Chap. 4, ANOVA",
+desc:"Comparer les moyennes de plus de deux groupes : formule R-style avec ols, puis table d'ANOVA.",
+code:`import statsmodels.api as sm
+from statsmodels.formula.api import ols
+
+modele = ols("temps_moyen ~ C(machine)", data=mean_time_df).fit()
+table_anova = sm.stats.anova_lm(modele, typ=2)
+print(table_anova)
+
+# p-value < 0.05 -> au moins une moyenne diffère`},
+
+{cat:"py", titre:"Stationnarité : test ADF (séries temporelles)", src:"Data Mining — Séries temporelles",
+desc:"Le test de Dickey-Fuller augmenté vérifie la stationnarité d'une série — préalable indispensable avant ARIMA.",
+code:`from statsmodels.tsa.stattools import adfuller
+
+observations = df["valeur"].values
+test_result = adfuller(observations)
+
+print("Statistique ADF :", test_result[0])
+print("p-value :", test_result[1])
+
+if test_result[1] < 0.05:
+    print("Série stationnaire")
+else:
+    print("Série NON stationnaire -> différencier")`},
+
+{cat:"py", titre:"Régression linéaire avec scikit-learn", src:"Data Mining — Chap. 4, Régression",
+desc:"Exemple du livre : simulation de 50 points suivant y = 1.5x + 3, entraînement par moindres carrés ordinaires, puis prédiction.",
+code:`import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+np.random.seed(0)
+m = 50
+X = np.random.randn(m).reshape(-1, 1)
+y = 1.5 * X + 3 + np.random.randn(m).reshape(-1, 1)
+
+model = LinearRegression()
+model.fit(X, y)
+print(model.coef_, model.intercept_)   # ~1.5 et ~3
+
+new_data = np.linspace(-3, 3).reshape(-1, 1)
+predictions = model.predict(new_data)
+
+plt.scatter(X, y)
+plt.plot(new_data, predictions, color="red")
+plt.show()`},
+
+{cat:"py", titre:"Régression logistique et courbe ROC", src:"Data Mining — Chap. 5, Classification",
+desc:"Classer les demandeurs de prêt selon leur risque, puis évaluer avec l'aire sous la courbe ROC (code de la courbe issu du livre).",
+code:`from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_curve, roc_auc_score, classification_report
+import matplotlib.pyplot as plt
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42)
+
+logit = LogisticRegression(max_iter=1000)
+logit.fit(X_train, y_train)
+print(classification_report(y_test, logit.predict(X_test)))
+
+# Courbe ROC
+probas = logit.predict_proba(X_test)[:, 1]
+fpr_lr, tpr_lr, _ = roc_curve(y_test, probas)
+logit_roc_auc = roc_auc_score(y_test, probas)
+
+plt.figure(figsize=(12, 8))
+plt.plot(fpr_lr, tpr_lr, linewidth=1,
+         label='Régression logistique (aire = %0.2f)' % logit_roc_auc)
+plt.plot([0, 1], [0, 1], 'r--')
+plt.xlim([0.0, 1.0]); plt.ylim([0.0, 1.05])
+plt.title("Courbes ROC")
+plt.xlabel('Taux de faux positifs')
+plt.ylabel('Taux de vrais positifs')
+plt.legend(loc='lower right')
+plt.show()`},
+
+{cat:"py", titre:"Le processus de Data Mining en 9 étapes", src:"Data Mining — Chap. 1, Le processus",
+desc:"Le cadre méthodologique du livre, de la question métier au suivi du modèle en production — à connaître pour l'examen comme pour tes projets.",
+code:`# 1. Définition du problème métier
+# 2. Collecte des données
+# 3. Préparation des données
+#    (incohérences, valeurs manquantes/aberrantes, encodage)
+# 4. Exploration et visualisation
+#    (stats descriptives, histogrammes, corrélations)
+# 5. Choix et entraînement du modèle
+#    (ex : régression logistique pour le risque crédit)
+# 6. Évaluation des performances
+#    (précision, rappel, F1, RMSE)
+# 7. Interprétation et validation
+#    (SHAP / LIME, conformité réglementaire)
+# 8. Déploiement du modèle
+#    (intégration, API, interfaces)
+# 9. Suivi et maintenance
+#    (dérive des données, réentraînement)`},
+
+{cat:"py", titre:"Explicabilité : SHAP et LIME", src:"Data Mining — Chap. 7, IA responsable",
+desc:"Le livre insiste sur l'IA responsable : expliquer les prédictions, détecter les biais — essentiel dans le secteur bancaire réglementé.",
+code:`import shap
+
+# Expliquer un modèle entraîné (ex : XGBoost)
+explainer = shap.TreeExplainer(model)
+shap_values = explainer.shap_values(X_test)
+
+# Importance globale des variables
+shap.summary_plot(shap_values, X_test)
+
+# Explication d'une prédiction individuelle
+shap.force_plot(explainer.expected_value,
+                shap_values[0], X_test.iloc[0])
+
+# LIME : alternative locale
+from lime.lime_tabular import LimeTabularExplainer
+explainer = LimeTabularExplainer(X_train.values,
+    feature_names=X_train.columns, mode="classification")
+exp = explainer.explain_instance(X_test.iloc[0].values,
+                                 model.predict_proba)
+exp.show_in_notebook()`},
+
+{cat:"py", titre:"Échantillonnage avec le module random", src:"Data Mining — Chap. 2, Échantillonnage",
+desc:"sample() tire sans remise, choices() avec remise — chaque client doit avoir une chance égale d'être sélectionné.",
+code:`import random
+
+CustomerID = [1, 2, 3, 4, 5]
+
+# 3 échantillons SANS remise
+print(random.sample(CustomerID, 3))
+# [1, 2, 4]
+
+# 3 échantillons AVEC remise
+print(random.choices(CustomerID, k=3))
+# [2, 2, 5]
+
+# Un seul élément au hasard
+print(random.choice(CustomerID))`},
+
+{cat:"py", titre:"Tendance centrale : mean, median, mode", src:"Data Mining — Chap. 2, Statistiques descriptives",
+desc:"Le module statistics intégré à Python pour les mesures de tendance centrale — avant même pandas.",
+code:`import statistics
+
+exemple = [1, 2, 3, 4, 4, 5, 6]
+
+statistics.mean(exemple)     # 3.571...  moyenne
+statistics.median(exemple)   # 4         médiane
+statistics.mode(exemple)     # 4         mode
+
+statistics.stdev(exemple)    # écart type (échantillon)
+statistics.variance(exemple) # variance`},
+
+{cat:"py", titre:"Test du khi-deux (adéquation)", src:"Data Mining — Chap. 4, Tests d'hypothèses",
+desc:"Comparer des effectifs observés à des effectifs attendus : stats.chisquare retourne la statistique et la p-value.",
+code:`import numpy as np
+import scipy.stats as stats
+
+observed_values = np.array([35, 20, 30, 25])
+n = observed_values.sum()
+expected_values = np.array([n*0.45, n*0.30, n*0.10, n*0.15])
+
+chi_square_stat, p_value = stats.chisquare(
+    observed_values, f_exp=expected_values)
+
+print("Statistique du khi-deux : %1.7f" % chi_square_stat)
+print("p-value : %1.7f" % p_value)
+# p < 0.05 -> les proportions observées diffèrent
+# significativement des proportions attendues`},
+
+{cat:"py", titre:"Régression logistique avec statsmodels (Logit)", src:"Data Mining — Chap. 4, Modèle Logit",
+desc:"Contrairement à sklearn, statsmodels produit un tableau complet avec p-values et intervalles de confiance — précieux pour l'interprétation réglementaire.",
+code:`import statsmodels.api as sm
+
+# Données prétraitées et transformées
+y = y_train
+X = X_tr_transformed_final
+X = sm.add_constant(X)     # ajouter l'intercept
+
+# Instancier un modèle Logit et l'ajuster
+logit_model = sm.Logit(y, X)
+result = logit_model.fit()
+
+print(result.summary())
+# -> coefficients, p-values, IC 95 %,
+#    pseudo R², log-vraisemblance`},
+
+{cat:"py", titre:"Arbres de décision : Regressor et Classifier", src:"Data Mining — Chap. 6, Arbres de décision",
+desc:"DecisionTreeRegressor prédit une valeur continue (critère mse/mae) ; DecisionTreeClassifier des classes discrètes (critère de Gini par défaut).",
+code:`from sklearn.tree import DecisionTreeRegressor, DecisionTreeClassifier
+
+# Régression : prédire une valeur continue (solde de carte)
+dt_model = DecisionTreeRegressor(
+    criterion="absolute_error", random_state=45)
+dt_model.fit(X_train, y_train)
+
+y_pred = dt_model.predict(X_test)
+
+# Classification : classes discrètes (défaut / non-défaut)
+clf = DecisionTreeClassifier()   # critère de Gini par défaut
+clf.fit(X_train, y_train)`},
+
+{cat:"py", titre:"Optimiser les hyperparamètres : GridSearchCV", src:"Data Mining — Chap. 6, Hyperparamètres",
+desc:"Recherche exhaustive sur une grille avec validation croisée. best_params_ donne la meilleure combinaison trouvée.",
+code:`from sklearn.model_selection import GridSearchCV
+from sklearn.tree import DecisionTreeRegressor
+
+param_grid = {
+    'max_depth': [2, 3, 4, 5, 6],
+    'max_features': [2, 3],
+    'min_samples_leaf': [3, 4],
+    'min_samples_split': [5, 10]
+}
+
+DT = DecisionTreeRegressor(criterion='absolute_error',
+                           random_state=45)
+grid_search = GridSearchCV(estimator=DT,
+    param_grid=param_grid, cv=3, n_jobs=1,
+    return_train_score=True)
+
+grid_search.fit(X_train, y_train)
+grid_search.best_params_
+# {'max_depth': 6, 'max_features': 3,
+#  'min_samples_leaf': 3, 'min_samples_split': 10}
+
+# Modèle final avec les meilleurs hyperparamètres
+dt_model = DecisionTreeRegressor(criterion='absolute_error',
+    max_depth=6, max_features=3, min_samples_leaf=3,
+    min_samples_split=10, random_state=45)`},
+
+{cat:"py", titre:"Random Forest optimisée", src:"Data Mining — Chap. 6, Forêts aléatoires",
+desc:"Après la régression logistique de base, le livre construit une forêt aléatoire dont les hyperparamètres (n_estimators, max_depth...) sont optimisés.",
+code:`from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+
+X_train, X_test, y_train, y_test = train_test_split(
+    Bank_df, test_size=0.3, random_state=42)
+
+# Modèle RF avec hyperparamètres optimisés
+RF_tuned = RandomForestClassifier(
+    criterion='entropy',
+    max_depth=18,
+    max_features='sqrt',
+    n_estimators=750,
+    random_state=222)
+
+RF_tuned.fit(X_train_sampled, y_train_sampled)
+pronostics = RF_tuned.predict(X_tst_transformed)`},
+
+{cat:"py", titre:"Comparer les algorithmes de boosting", src:"Data Mining — Chap. 6, Gradient Boosting",
+desc:"XGBoost s'appuie sur le Gradient Boosting avec régularisation (contrôle biais-variance), rapide et évolutif ; LightGBM pousse feuille par feuille.",
+code:`import xgboost as xgb
+
+# XGBoost : régularisation intégrée, rapide, évolutif
+xgb_model = xgb.XGBClassifier(
+    n_estimators=500,
+    max_depth=6,
+    learning_rate=0.1,
+    eval_metric="auc",
+    random_state=42)
+xgb_model.fit(X_train, y_train)
+
+# Repères du livre :
+# - Régression logistique : base interprétable
+# - Random Forest : robuste, peu de réglage
+# - XGBoost : forte performance, réglage prudent
+#   des hyperparamètres exigé
+# - LightGBM : croissance feuille par feuille,
+#   plus rapide sur gros volumes`},
+
+{cat:"py", titre:"Matrice de confusion et métriques de classification", src:"Data Mining — Chap. 4, Évaluation",
+desc:"VP, FP, FN, VN : la base de l'exactitude, de la précision, du rappel et du F1 — pour un seuil donné.",
+code:`from sklearn.metrics import (confusion_matrix,
+    accuracy_score, precision_score, recall_score, f1_score)
+
+y_pred = logit.predict(X_test)
+
+cm = confusion_matrix(y_test, y_pred)
+print(cm)
+# [[VN  FP]     VP : positifs correctement prédits
+#  [FN  VP]]    FP : négatifs prédits positifs à tort
+
+print("Exactitude :", accuracy_score(y_test, y_pred))
+print("Précision  :", precision_score(y_test, y_pred))
+print("Rappel     :", recall_score(y_test, y_pred))
+print("Score F1   :", f1_score(y_test, y_pred))
+
+import seaborn as sns
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues")`},
+
+{cat:"py", titre:"Classes déséquilibrées : SMOTE", src:"Data Mining — Chap. 4, Déséquilibre de classes",
+desc:"Quand la classe 1 (défaut) est rare, SMOTE crée des échantillons synthétiques de la classe minoritaire pour rééquilibrer l'entraînement.",
+code:`from imblearn.over_sampling import SMOTE
+from collections import Counter
+
+print("Avant :", Counter(y_train))
+# {0: 28000, 1: 2000}  -> fort déséquilibre
+
+smote = SMOTE(random_state=42)
+X_train_sampled, y_train_sampled = smote.fit_resample(
+    X_train, y_train)
+
+print("Après :", Counter(y_train_sampled))
+# {0: 28000, 1: 28000}  -> classes équilibrées
+
+# Entraîner ensuite le modèle sur les données
+# rééquilibrées, mais ÉVALUER sur le test intact`},
+
+{cat:"py", titre:"Optimisation bayésienne avec hyperopt", src:"Data Mining — Chap. 6, hyperopt",
+desc:"Alternative à GridSearchCV : hyperopt explore intelligemment l'espace (tpe.suggest) au lieu de tout tester. Espace de recherche du livre pour une Random Forest.",
+code:`from hyperopt import hp, fmin, tpe, STATUS_OK, Trials
+from hyperopt.pyll import scope
+
+space = {
+  'criterion': hp.choice('criterion', ['entropy', 'gini']),
+  'max_depth': scope.int(hp.quniform('max_depth', 2, 18, 1)),
+  'max_features': hp.choice('max_features',
+                            ['auto', 'sqrt', 'log2', None]),
+  'n_estimators': hp.choice('n_estimators',
+                            [10, 50, 350, 550, 750, 1200])
+}
+
+def objectif(space):
+    model = RandomForestClassifier(**space)
+    model.fit(X_train, y_train)
+    score = model.score(X_test, y_test)
+    return {'loss': -score, 'status': STATUS_OK}
+
+trials = Trials()
+best = fmin(fn=objectif, space=space, algo=tpe.suggest,
+            max_evals=80, trials=trials)
+print(best)
+# ex : {'max_depth': 18, 'n_estimators': 750, ...}`},
+
+{cat:"py", titre:"Suivre ses expériences avec MLflow", src:"Data Mining — Chap. 6, MLflow",
+desc:"MLflow enregistre paramètres, métriques et modèles de chaque essai — traçabilité indispensable pour comparer LR, RF et XGBoost.",
+code:`import mlflow
+
+experiment_name = "Basic_DT_Regressor"
+run_name = "Active_Balance"
+
+mlflow.set_experiment(experiment_name)
+mlflow.sklearn.autolog()      # journalisation automatique
+
+with mlflow.start_run(run_name=run_name):
+    dt_model = DecisionTreeRegressor()
+    dt_model.fit(X_train, y_train)
+    RMSE = mean_squared_error(y_test,
+              dt_model.predict(X_test), squared=False)
+    mlflow.log_metric("RMSE_Test", RMSE)
+    print(f"Test RMSE : {RMSE:.3}")
+
+# Pour XGBoost : mlflow.xgboost.autolog()
+# Interface web : mlflow ui`},
+
+{cat:"py", titre:"Préparation des données (étape 3 du processus)", src:"Data Mining — Chap. 1, Préparation",
+desc:"L'étape 3 du processus : corriger les incohérences, gérer les manquants et aberrants, encoder les catégorielles, normaliser les numériques.",
+code:`import pandas as pd
+from sklearn.preprocessing import StandardScaler
+
+# Valeurs manquantes
+df = df.dropna(subset=["income"])          # supprimer
+df["age"] = df["age"].fillna(df["age"].median())  # imputer
+
+# Valeurs aberrantes (règle de l'IQR)
+Q1, Q3 = df["montant"].quantile([0.25, 0.75])
+IQR = Q3 - Q1
+df = df[(df["montant"] >= Q1 - 1.5*IQR) &
+        (df["montant"] <= Q3 + 1.5*IQR)]
+
+# Encodage des variables catégorielles
+df = pd.get_dummies(df, columns=["segment"], drop_first=True)
+
+# Normalisation des valeurs numériques
+scaler = StandardScaler()
+df[["income", "montant"]] = scaler.fit_transform(
+    df[["income", "montant"]])`},
+
+{cat:"py", titre:"Loi normale : densité, répartition, quantiles", src:"Data Mining — Chap. 3, Loi normale",
+desc:"pdf, cdf et ppf de scipy.stats.norm : la boîte à outils complète de la loi normale, avec la règle des 68-95-99,7 %.",
+code:`import numpy as np
+from scipy.stats import norm
+import matplotlib.pyplot as plt
+
+mu, sigma = 100, 15
+x = np.linspace(mu - 4*sigma, mu + 4*sigma, 200)
+
+plt.plot(x, norm.pdf(x, mu, sigma))   # densité
+plt.title("Loi normale (mu=100, sigma=15)")
+plt.show()
+
+norm.cdf(115, mu, sigma)     # P(X <= 115) = 0.841
+norm.ppf(0.975, mu, sigma)   # quantile à 97.5 %
+1 - norm.cdf(130, mu, sigma) # P(X > 130)
+
+# Règle empirique : 68 % à ±1σ, 95 % à ±2σ, 99.7 % à ±3σ
+norm.cdf(1) - norm.cdf(-1)   # 0.6827`},
+
+{cat:"py", titre:"Intervalle de confiance d'une moyenne", src:"Data Mining — Chap. 4, Estimation",
+desc:"IC à 95 % avec la loi de Student (écart type inconnu) : moyenne ± t * erreur type.",
+code:`import numpy as np
+from scipy import stats
+
+donnees = df["montant"].dropna()
+n = len(donnees)
+moyenne = donnees.mean()
+erreur_type = stats.sem(donnees)   # s / sqrt(n)
+
+ic = stats.t.interval(0.95, df=n-1,
+                      loc=moyenne, scale=erreur_type)
+print("Moyenne : %.2f" % moyenne)
+print("IC 95%% : [%.2f ; %.2f]" % ic)
+
+# Interprétation : si on répétait l'échantillonnage,
+# 95 % des intervalles construits ainsi
+# contiendraient la vraie moyenne`},
+
+{cat:"py", titre:"Tests de corrélation : Pearson et Spearman", src:"Data Mining — Chap. 4, Corrélation",
+desc:"Pearson mesure la liaison linéaire, Spearman la liaison monotone (basée sur les rangs, robuste aux aberrants). Chaque test retourne le coefficient et sa p-value.",
+code:`from scipy.stats import pearsonr, spearmanr
+
+r, p = pearsonr(df["income"], df["loan_amount"])
+print("Pearson  r = %.3f (p = %.4f)" % (r, p))
+
+rho, p = spearmanr(df["income"], df["loan_amount"])
+print("Spearman rho = %.3f (p = %.4f)" % (rho, p))
+
+# p < 0.05 -> corrélation significative
+# |r| < 0.3 faible, 0.3-0.7 modérée, > 0.7 forte
+# Rappel : corrélation n'est pas causalité !`},
+
+{cat:"py", titre:"Agrégations par groupe avec groupby", src:"Data Mining — Chap. 2, EDA par segments",
+desc:"Le réflexe EDA : comparer les segments entre eux — effectifs, moyennes, plusieurs statistiques d'un coup avec agg.",
+code:`# Effectifs par segment
+df["segment"].value_counts()
+
+# Moyenne d'une variable par groupe
+df.groupby("segment")["montant"].mean()
+
+# Plusieurs statistiques d'un coup
+df.groupby("segment")["montant"].agg(
+    ["count", "mean", "median", "std"])
+
+# Grouper sur deux variables
+df.groupby(["segment", "region"])["montant"].mean().unstack()
+
+# Taux de défaut par segment
+df.groupby("segment")["defaut"].mean().sort_values()`},
+
+{cat:"py", titre:"Boxplots : repérer les valeurs aberrantes", src:"Data Mining — Chap. 2, Valeurs aberrantes",
+desc:"Le boxplot visualise médiane, quartiles et points au-delà de 1,5 x IQR — complément graphique de la règle IQR.",
+code:`import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Une variable
+plt.figure(figsize=(8, 4))
+sns.boxplot(x=df["montant"])
+plt.show()
+
+# Comparer par groupe
+plt.figure(figsize=(10, 5))
+sns.boxplot(data=df, x="segment", y="montant")
+plt.title("Montants par segment")
+plt.show()
+
+# Compter les aberrants (règle 1.5 x IQR)
+Q1, Q3 = df["montant"].quantile([0.25, 0.75])
+IQR = Q3 - Q1
+aberrants = df[(df["montant"] < Q1 - 1.5*IQR) |
+               (df["montant"] > Q3 + 1.5*IQR)]
+print(len(aberrants), "valeurs aberrantes")`},
+
+{cat:"py", titre:"Modèle ARIMA après le test ADF", src:"Data Mining — Séries temporelles",
+desc:"La suite logique du test ADF : différencier si nécessaire (d), ajuster l'ARIMA, puis prévoir les périodes suivantes.",
+code:`from statsmodels.tsa.arima.model import ARIMA
+import matplotlib.pyplot as plt
+
+serie = df["valeur"]
+
+# ordre (p, d, q) : d = nb de différenciations
+# nécessaires pour rendre la série stationnaire (cf. ADF)
+modele = ARIMA(serie, order=(1, 1, 1))
+resultat = modele.fit()
+print(resultat.summary())
+
+# Prévision des 12 prochaines périodes
+previsions = resultat.forecast(steps=12)
+
+plt.plot(serie, label="Observé")
+plt.plot(previsions, label="Prévision", color="red")
+plt.legend()
+plt.show()`},
+
+{cat:"py", titre:"Importer et exporter des données", src:"Python — pandas, entrées/sorties",
+desc:"read_csv avec ses options utiles, et les exports vers CSV et Excel — le point de départ de toute analyse.",
+code:`import pandas as pd
+
+# Lecture avec options courantes
+df = pd.read_csv("donnees.csv",
+                 sep=";",              # séparateur français
+                 decimal=",",          # virgule décimale
+                 encoding="utf-8",
+                 parse_dates=["date"],
+                 na_values=["NA", "?", ""])
+
+df = pd.read_excel("classeur.xlsx", sheet_name="Feuil1")
+
+# Exports
+df.to_csv("sortie.csv", index=False, sep=";")
+df.to_excel("rapport.xlsx", sheet_name="Résultats",
+            index=False)`},
+
+{cat:"py", titre:"Filtrer et sélectionner avec pandas", src:"Python — pandas, sélection",
+desc:"loc par étiquettes, iloc par positions, filtres booléens combinés, isin et query — l'équivalent pandas de l'indiçage R.",
+code:`df["montant"]                    # une colonne (Series)
+df[["client", "montant"]]        # plusieurs colonnes
+
+df.loc[5, "montant"]             # par étiquettes
+df.iloc[0:5, 0:3]                # par positions
+
+# Filtres booléens (& = et, | = ou, ~ = non)
+df[df["montant"] > 100000]
+df[(df["montant"] > 100000) & (df["region"] == "Abidjan")]
+df[df["segment"].isin(["A", "B"])]
+df[~df["defaut"]]                # négation
+
+# Syntaxe query, souvent plus lisible
+df.query("montant > 100000 and region == 'Abidjan'")`},
+
+{cat:"py", titre:"Normaliser SANS fuite de données", src:"Python — Bonnes pratiques ML",
+desc:"Règle d'or : fit sur le train uniquement, transform sur les deux. Ajuster le scaler sur tout le jeu ferait fuir de l'information du test vers l'entraînement.",
+code:`from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y)
+
+scaler = StandardScaler()
+X_train_sc = scaler.fit_transform(X_train)  # fit ICI
+X_test_sc  = scaler.transform(X_test)       # transform SEUL
+
+# JAMAIS : scaler.fit_transform(X) avant le split
+# -> fuite de données (data leakage), scores trop optimistes
+
+# stratify=y conserve la proportion de défauts
+# dans le train et le test`},
+
+{cat:"py", titre:"Validation croisée : cross_val_score", src:"Python — Évaluation robuste",
+desc:"Plutôt qu'un seul découpage train/test, la validation croisée à k plis donne une estimation stable de la performance (moyenne ± écart type).",
+code:`from sklearn.model_selection import cross_val_score, KFold
+from sklearn.linear_model import LogisticRegression
+
+model = LogisticRegression(max_iter=1000)
+
+scores = cross_val_score(model, X, y,
+                         cv=5,            # 5 plis
+                         scoring="roc_auc")
+
+print("AUC par pli :", scores.round(3))
+print("AUC moyenne : %.3f (+/- %.3f)"
+      % (scores.mean(), scores.std()))
+
+# Contrôler le découpage
+kf = KFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(model, X, y, cv=kf)`},
+
+{cat:"py", titre:"Importance des variables d'une forêt", src:"Python — Interprétation des modèles",
+desc:"feature_importances_ classe les variables selon leur contribution aux divisions — première lecture d'explicabilité avant SHAP.",
+code:`import pandas as pd
+import matplotlib.pyplot as plt
+
+importances = pd.Series(
+    RF_tuned.feature_importances_,
+    index=X_train.columns).sort_values(ascending=True)
+
+print(importances.tail(10))    # top 10
+
+importances.tail(10).plot(kind="barh", figsize=(8, 6))
+plt.title("Importance des variables (Random Forest)")
+plt.xlabel("Importance")
+plt.tight_layout()
+plt.show()
+
+# Pour la régression logistique : les coefficients
+# coefs = pd.Series(logit.coef_[0], index=X_train.columns)`},
+
+{cat:"py", titre:"Pipeline sklearn : enchaîner proprement", src:"Python — Bonnes pratiques ML",
+desc:"Un Pipeline enchaîne prétraitement et modèle en un seul objet : plus de fuite possible, compatible avec GridSearchCV.",
+code:`from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import GridSearchCV
+
+pipe = Pipeline([
+    ("scaler", StandardScaler()),
+    ("clf", LogisticRegression(max_iter=1000))
+])
+
+pipe.fit(X_train, y_train)          # scale + fit d'un coup
+pipe.score(X_test, y_test)          # scale + score
+
+# Recherche d'hyperparamètres SUR le pipeline
+param_grid = {"clf__C": [0.01, 0.1, 1, 10]}
+grid = GridSearchCV(pipe, param_grid, cv=5,
+                    scoring="roc_auc")
+grid.fit(X_train, y_train)
+print(grid.best_params_, grid.best_score_.round(3))`}
+];
+
+/* ============================================================
+   LOGIQUE
+   ============================================================ */
+let cat = "tous";
+const mem = {};
+function store(k,v){try{localStorage.setItem(k,v);}catch(e){mem[k]=v;}}
+function load(k){try{return localStorage.getItem(k);}catch(e){return mem[k]??null;}}
+
+function entrer(){
+  const em = document.getElementById("email").value.trim();
+  if(!em.includes("@")){ toast("Email invalide"); return; }
+  store("am_email", em);
+  /* si une fonction Netlify d'inscription existe, on lui envoie
+     l'email (snippet du jour à 18h) — échec silencieux sinon */
+  try{
+    fetch("/.netlify/functions/subscribe", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: em})
+    }).catch(()=>{});
+  }catch(e){}
+  ouvrirApp();
+}
+function ouvrirApp(){
+  document.getElementById("gate").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  jour(); render();
+}
+
+/* snippet du jour : déterministe selon la date */
+let jourIdx = null;
+function jour(){
+  const d = new Date();
+  jourIdx = (d.getFullYear()*372 + d.getMonth()*31 + d.getDate()) % SNIPPETS.length;
+  renderJour();
+}
+function autreJour(){
+  jourIdx = (jourIdx + 1 + Math.floor(Math.random()*(SNIPPETS.length-1))) % SNIPPETS.length;
+  renderJour();
+}
+function renderJour(){
+  const s = SNIPPETS[jourIdx];
+  document.getElementById("jourContenu").innerHTML = carteHTML(s, true);
+}
+
+function carteHTML(s, ouvert){
+  return `<div class="card${ouvert?" open":""}">
+    <div class="card-head" onclick="this.parentElement.classList.toggle('open')">
+      <span class="badge ${s.cat}">${s.cat==="r"?"R":s.cat==="vba"?"VBA":"PY"}</span>
+      <span class="titre">${s.titre}</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="card-body">
+      <p class="desc">${s.desc}</p>
+      <p class="src">📚 ${s.src}</p>
+      <pre><button class="copier" onclick="copier(this)">Copier</button><code>${echap(s.code)}</code></pre>
+    </div>
+  </div>`;
+}
+function echap(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function render(){
+  const q = document.getElementById("recherche").value.toLowerCase();
+  const list = SNIPPETS.filter(s =>
+    (cat==="tous" || s.cat===cat) &&
+    (s.titre+s.desc+s.code+s.src).toLowerCase().includes(q)
+  );
+  document.getElementById("liste").innerHTML = list.map(s=>carteHTML(s,false)).join("");
+  document.getElementById("count").textContent =
+    list.length+" snippet"+(list.length>1?"s":"")+" — "+
+    SNIPPETS.filter(s=>s.cat==="r").length+" R · "+
+    SNIPPETS.filter(s=>s.cat==="vba").length+" VBA · "+
+    SNIPPETS.filter(s=>s.cat==="py").length+" Python";
+}
+
+document.getElementById("filtres").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  cat = b.dataset.cat;
+  document.querySelectorAll("#filtres button").forEach(x=>x.classList.toggle("active", x===b));
+  render();
+});
+
+function copier(btn){
+  const code = btn.parentElement.querySelector("code").textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject())
+    .then(()=>{ btn.textContent="✓ Copié"; btn.classList.add("done");
+      setTimeout(()=>{btn.textContent="Copier";btn.classList.remove("done");},1600); })
+    .catch(()=>toast("Copie impossible — sélectionne le texte."));
+}
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+/* accès direct si email déjà connu */
+if(load("am_email")) ouvrirApp();
+</script>
+</body>
+</html>
